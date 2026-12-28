@@ -1,74 +1,454 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlasia</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1e3a8a" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Atlasia — Mappa & Carte</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      text-align: center;
-      padding: 24px;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; background: #0f172a; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc; }
+
+    .top-bar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 1000;
+      display: flex; gap: 8px; align-items: center; justify-content: space-between;
+      pointer-events: none;
     }
-    .box {
-      max-width: 420px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 24px;
+    .pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.9); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px; padding: 10px 14px; font-size: 13px;
+      backdrop-filter: blur(8px); display: flex; gap: 8px; align-items: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
     }
-    button {
-      margin-top: 16px;
-      padding: 12px 18px;
-      border: 0;
-      border-radius: 12px;
-      background: #3b82f6;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; }
+    .dot.off { background: #64748b; }
+
+    .fab-group {
+      position: fixed; right: 14px; bottom: 235px; z-index: 1000;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    #gps { margin-top: 12px; font-size: 0.9rem; color: #cbd5e1; }
+    .fab {
+      width: 48px; height: 48px; border-radius: 16px; border: none;
+      background: #0f172a; color: #fff; font-size: 18px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4); cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
+      background: #0f172a; color: #f8fafc;
+      border-top-left-radius: 22px; border-top-right-radius: 22px;
+      padding: 14px 16px 22px; border-top: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.45);
+    }
+    .handle { width: 42px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.22); margin: 0 auto 12px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: rgba(255,255,255,0.06); border-radius: 14px; padding: 10px; text-align: center; }
+    .stat .val { font-size: 17px; font-weight: 700; }
+    .stat .lbl { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .actions { display: flex; gap: 8px; }
+    button.btn {
+      flex: 1; padding: 12px 10px; border-radius: 14px; border: none;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-stop { background: #ef4444; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-sec { background: rgba(255,255,255,0.1); color: #f8fafc; }
+
+    .poi-list { margin-top: 10px; max-height: 60px; overflow-y: auto; font-size: 12px; color: #cbd5e1; }
+    .poi-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+    /* Modal Collezione Carte */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto;
+      background: #0f172a; border-top-left-radius: 24px; border-top-right-radius: 24px;
+      padding: 18px 16px 26px; border-top: 1px solid rgba(255,255,255,0.14);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .close-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+    .cards-grid { display: grid; gap: 12px; }
+    .card {
+      border-radius: 18px; padding: 14px; position: relative;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+    }
+    .card.locked { filter: grayscale(0.85); opacity: 0.9; }
+    .card.unlocked {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #7c2d12 100%);
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.35);
+      border-color: rgba(255,255,255,0.4);
+    }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.5px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(0,0,0,0.45); color: #fff; margin-bottom: 6px;
+    }
+    .card-title { font-size: 17px; font-weight: 800; margin: 2px 0; }
+    .card-sub { font-size: 12px; color: rgba(255,255,255,0.85); margin-bottom: 10px; }
+    .card-meta { font-size: 11px; color: rgba(255,255,255,0.75); margin-bottom: 10px; }
+    .card-actions { display: flex; gap: 8px; align-items: center; }
+    .pin-input {
+      width: 96px; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.35); color: #fff; font-size: 14px; text-align: center;
+    }
+    .hint { font-size: 11px; color: #94a3b8; margin-top: 10px; line-height: 1.4; }
+    .pizza-icon { font-size: 24px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>Atlasia</h1>
-    <p>Base PWA attiva su GitHub Pages.</p>
-    <button id="btn-gps" type="button">Prova GPS</button>
-    <div id="gps">GPS non ancora testato</div>
+  <div id="map"></div>
+
+  <div class="top-bar">
+    <div class="pill">
+      <span id="gpsDot" class="dot off"></span>
+      <span id="gpsStatus">In attesa GPS…</span>
+    </div>
+    <div class="pill" id="accPill">±-- m</div>
   </div>
 
+  <div class="fab-group">
+    <button class="fab" id="btnCenter" title="Centra su di me">🎯</button>
+    <button class="fab" id="btnPoi" title="Salva tappa">📍</button>
+  </div>
+
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="stats">
+      <div class="stat">
+        <div class="val" id="distVal">0.00 km</div>
+        <div class="lbl">Distanza</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="timeVal">00:00</div>
+        <div class="lbl">Tempo</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="cardsVal">0/1</div>
+        <div class="lbl">Carte</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnTrack">Avvia</button>
+      <button class="btn btn-amber" id="btnOpenCards">🃏 Carte</button>
+      <button class="btn btn-sec" id="btnClear">Pulisci</button>
+    </div>
+
+    <div class="poi-list" id="poiList"></div>
+  </div>
+
+  <!-- Modal Carte Sponsorizzate -->
+  <div class="modal-backdrop" id="cardsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🃏 Le tue Carte Rare</h2>
+        <button class="close-btn" id="btnCloseCards">✕</button>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+      <p class="hint">
+        Come funziona: entra nella pizzeria partner, mangia e chiedi il <b>PIN di sblocco</b> al tavolo o in cassa.<br>
+        <i>Modalità Demo:</i> la pizzeria di prova usa il PIN <b>1234</b>.
+      </p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    const map = L.map('map', { zoomControl: false }).setView([41.0, 14.2], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    let userMarker = null;
+    let accuracyCircle = null;
+    let lastPos = null;
+    let centeredOnce = false;
+
+    let tracking = false;
+    let trackCoords = [];
+    let trackLine = L.polyline([], { color: '#3b82f6', weight: 5 }).addTo(map);
+    let distanceMeters = 0;
+    let elapsedSec = 0;
+    let timerId = null;
+
+    const POI_KEY = 'atlasia_pois_v1';
+    const CARDS_KEY = 'atlasia_unlocked_cards_v1';
+
+    let pois = JSON.parse(localStorage.getItem(POI_KEY) || '[]');
+    let unlocked = JSON.parse(localStorage.getItem(CARDS_KEY) || '{}');
+    let poiMarkers = [];
+
+    // Catalogo carte partner (modifica coordinate, nome e PIN con quelli reali)
+    const partnerCards = [
+      {
+        id: 'pizzeria_demo',
+        name: 'Pizzeria Da Ciro (Demo)',
+        rarity: 'Rara • Sponsorizzata',
+        reward: '10% di sconto o bibita omaggio alla prossima visita',
+        lat: 41.0005,
+        lng: 14.2005,
+        radiusMeters: 80,
+        pin: '1234'
+      }
+    ];
+
+    const gpsDot = document.getElementById('gpsDot');
+    const gpsStatus = document.getElementById('gpsStatus');
+    const accPill = document.getElementById('accPill');
+    const distVal = document.getElementById('distVal');
+    const timeVal = document.getElementById('timeVal');
+    const cardsVal = document.getElementById('cardsVal');
+    const poiList = document.getElementById('poiList');
+    const btnTrack = document.getElementById('btnTrack');
+    const cardsModal = document.getElementById('cardsModal');
+    const cardsGrid = document.getElementById('cardsGrid');
+
+    function haversine(a, b) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(b[0] - a[0]);
+      const dLon = toRad(b[1] - a[1]);
+      const h = Math.sin(dLat/2)**2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon/2)**2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function drawPartnerPins() {
+      partnerCards.forEach(c => {
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="pizza-icon">🍕</div>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        L.marker([c.lat, c.lng], { icon })
+          .addTo(map)
+          .bindPopup(`<b>${c.name}</b><br>${c.rarity}<br>Mangia qui e sblocca la carta!`);
       });
     }
 
-    document.getElementById("btn-gps").addEventListener("click", () => {
-      const out = document.getElementById("gps");
-      if (!navigator.geolocation) {
-        out.textContent = "GPS non supportato.";
-        return;
-      }
-      out.textContent = "Ricerca posizione...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          out.textContent = "Lat: " + pos.coords.latitude.toFixed(5) + ", Lon: " + pos.coords.longitude.toFixed(5);
-        },
-        (err) => {
-          out.textContent = "Errore GPS: " + err.message;
+    function renderPois() {
+      poiMarkers.forEach(m => map.removeLayer(m));
+      poiMarkers = [];
+      poiList.innerHTML = pois.length
+        ? pois.slice().reverse().map(p => `<div class="poi-item"><span>📍 ${p.name}</span><span>${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</span></div>`).join('')
+        : '<div class="poi-item"><span>Nessuna tappa salvata</span></div>';
+
+      pois.forEach(p => {
+        const marker = L.circleMarker([p.lat, p.lng], {
+          radius: 7, color: '#fff', weight: 2, fillColor: '#f59e0b', fillOpacity: 1
+        }).addTo(map).bindPopup(`<b>${p.name}</b>`);
+        poiMarkers.push(marker);
+      });
+    }
+
+    function renderCards() {
+      const total = partnerCards.length;
+      const done = partnerCards.filter(c => unlocked[c.id]).length;
+      cardsVal.textContent = `${done}/${total}`;
+
+      cardsGrid.innerHTML = partnerCards.map(c => {
+        const info = unlocked[c.id];
+        if (info) {
+          return `
+            <div class="card unlocked">
+              <span class="badge">✓ Sbloccata • ${c.rarity}</span>
+              <div class="card-title">🍕 ${c.name}</div>
+              <div class="card-sub">Premio: ${c.reward}</div>
+              <div class="card-meta">Sbloccata il ${info.date} • Visite: ${info.visits}</div>
+            </div>
+          `;
         }
-      );
+
+        const distText = lastPos
+          ? `Sei a ${Math.round(haversine(lastPos, [c.lat, c.lng]))} m (richiesti ≤ ${c.radiusMeters} m)`
+          : 'GPS non ancora rilevato';
+
+        return `
+          <div class="card locked">
+            <span class="badge">🔒 Bloccata • ${c.rarity}</span>
+            <div class="card-title">🍕 ${c.name}</div>
+            <div class="card-sub">Premio: ${c.reward}</div>
+            <div class="card-meta">${distText}</div>
+            <div class="card-actions">
+              <input type="text" class="pin-input" id="pin_${c.id}" placeholder="PIN" maxlength="8" inputmode="numeric" />
+              <button class="btn btn-amber" onclick="tryUnlock('${c.id}')">Sblocca</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.tryUnlock = function(cardId) {
+      const card = partnerCards.find(c => c.id === cardId);
+      const input = document.getElementById(`pin_${cardId}`);
+      const entered = (input.value || '').trim();
+
+      if (entered !== card.pin) {
+        return alert('PIN errato. Chiedi il codice corretto alla pizzeria (demo: 1234).');
+      }
+
+      if (lastPos) {
+        const dist = haversine(lastPos, [card.lat, card.lng]);
+        if (dist > card.radiusMeters) {
+          const forceTest = confirm(
+            `Sei a ${Math.round(dist)} m dalla pizzeria (limite ${card.radiusMeters} m).\nVuoi sbloccarla lo stesso in modalità TEST da casa?`
+          );
+          if (!forceTest) return;
+        }
+      }
+
+      unlocked[cardId] = {
+        date: new Date().toLocaleDateString('it-IT'),
+        visits: (unlocked[cardId]?.visits || 0) + 1
+      };
+      localStorage.setItem(CARDS_KEY, JSON.stringify(unlocked));
+      renderCards();
+      alert(`🎉 Carta "${card.name}" sbloccata e aggiunta alla tua collezione!`);
+    };
+
+    function updateStats() {
+      distVal.textContent = `${(distanceMeters / 1000).toFixed(2)} km`;
+      timeVal.textContent = formatTime(elapsedSec);
+    }
+
+    function onPosition(pos) {
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+      const coords = [lat, lng];
+
+      gpsDot.classList.remove('off');
+      gpsStatus.textContent = 'GPS attivo';
+      accPill.textContent = `±${Math.round(accuracy)} m`;
+
+      if (!userMarker) {
+        userMarker = L.circleMarker(coords, {
+          radius: 9, color: '#fff', weight: 3, fillColor: '#3b82f6', fillOpacity: 1
+        }).addTo(map);
+        accuracyCircle = L.circle(coords, { radius: accuracy, color: '#3b82f6', weight: 1, fillOpacity: 0.12 }).addTo(map);
+      } else {
+        userMarker.setLatLng(coords);
+        accuracyCircle.setLatLng(coords).setRadius(accuracy);
+      }
+
+      if (!centeredOnce) {
+        map.setView(coords, 16);
+        centeredOnce = true;
+      }
+
+      if (tracking) {
+        if (lastPos) {
+          const d = haversine(lastPos, coords);
+          if (d >= 3) {
+            distanceMeters += d;
+            trackCoords.push(coords);
+            trackLine.setLatLngs(trackCoords);
+            lastPos = coords;
+            updateStats();
+          }
+        } else {
+          lastPos = coords;
+          trackCoords = [coords];
+          trackLine.setLatLngs(trackCoords);
+        }
+      } else {
+        lastPos = coords;
+      }
+    }
+
+    function onError(err) {
+      gpsDot.classList.add('off');
+      gpsStatus.textContent = err.code === 1 ? 'Permesso GPS negato' : 'Errore GPS';
+    }
+
+    if ('geolocation' in navigator) {
+      navigator.geolocation.watchPosition(onPosition, onError, {
+        enableHighAccuracy: true,
+        maximumAge: 3000,
+        timeout: 15000
+      });
+    } else {
+      gpsStatus.textContent = 'GPS non supportato';
+    }
+
+    document.getElementById('btnCenter').addEventListener('click', () => {
+      if (lastPos) map.setView(lastPos, 17);
     });
+
+    document.getElementById('btnPoi').addEventListener('click', () => {
+      if (!lastPos) return alert('Attendi prima che il GPS rilevi la posizione.');
+      const name = prompt('Nome della tappa:') || `Tappa ${pois.length + 1}`;
+      pois.push({ name, lat: lastPos[0], lng: lastPos[1] });
+      localStorage.setItem(POI_KEY, JSON.stringify(pois));
+      renderPois();
+    });
+
+    document.getElementById('btnOpenCards').addEventListener('click', () => {
+      renderCards();
+      cardsModal.classList.add('open');
+    });
+
+    document.getElementById('btnCloseCards').addEventListener('click', () => {
+      cardsModal.classList.remove('open');
+    });
+
+    cardsModal.addEventListener('click', (e) => {
+      if (e.target === cardsModal) cardsModal.classList.remove('open');
+    });
+
+    btnTrack.addEventListener('click', () => {
+      tracking = !tracking;
+      if (tracking) {
+        btnTrack.textContent = 'Ferma';
+        btnTrack.className = 'btn btn-stop';
+        if (!trackCoords.length && lastPos) trackCoords = [lastPos];
+        timerId = setInterval(() => { elapsedSec++; updateStats(); }, 1000);
+      } else {
+        btnTrack.textContent = 'Avvia';
+        btnTrack.className = 'btn btn-primary';
+        clearInterval(timerId);
+      }
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      if (!confirm('Azzerare traccia, tempo e tappe salvate?')) return;
+      tracking = false;
+      clearInterval(timerId);
+      btnTrack.textContent = 'Avvia';
+      btnTrack.className = 'btn btn-primary';
+      trackCoords = [];
+      trackLine.setLatLngs([]);
+      distanceMeters = 0;
+      elapsedSec = 0;
+      pois = [];
+      localStorage.removeItem(POI_KEY);
+      renderPois();
+      updateStats();
+    });
+
+    drawPartnerPins();
+    renderPois();
+    renderCards();
+    updateStats();
   </script>
 </body>
 </html>
