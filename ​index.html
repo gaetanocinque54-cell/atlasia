@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlasia</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 24px;
+    }
+    .box {
+      max-width: 420px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 24px;
+    }
+    button {
+      margin-top: 16px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #gps { margin-top: 12px; font-size: 0.9rem; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Atlasia</h1>
+    <p>Base PWA attiva su GitHub Pages.</p>
+    <button id="btn-gps" type="button">Prova GPS</button>
+    <div id="gps">GPS non ancora testato</div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    document.getElementById("btn-gps").addEventListener("click", () => {
+      const out = document.getElementById("gps");
+      if (!navigator.geolocation) {
+        out.textContent = "GPS non supportato.";
+        return;
+      }
+      out.textContent = "Ricerca posizione...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          out.textContent = "Lat: " + pos.coords.latitude.toFixed(5) + ", Lon: " + pos.coords.longitude.toFixed(5);
+        },
+        (err) => {
+          out.textContent = "Errore GPS: " + err.message;
+        }
+      );
+    });
+  </script>
+</body>
+</html>
