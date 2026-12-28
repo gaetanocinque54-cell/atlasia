@@ -3,211 +3,317 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Atlasia</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; width: 100%; margin: 0; padding: 0; background: #0b1120; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; background: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
 
-    .view { display: none; height: calc(100% - 74px); width: 100%; position: relative; overflow-y: auto; }
+    .view { display: none; height: calc(100% - 86px); width: 100%; position: relative; overflow-y: auto; background: #ffffff; }
     .view.active { display: block; }
 
-    /* HOME CONTAPASSI STILE WEWARD */
-    .home-wrap { padding: 18px 16px 32px; max-width: 480px; margin: 0 auto; }
-    .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .brand { font-size: 22px; font-weight: 900; letter-spacing: -0.4px; }
-    .chip { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-
-    .hero-card {
-      border-radius: 28px; padding: 22px 20px;
-      background: linear-gradient(150deg, #1d4ed8 0%, #0f172a 60%, #1e1b4b 100%);
-      border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-      margin-bottom: 14px;
+    /* HOME WEWARD-LIKE */
+    .home { max-width: 460px; margin: 0 auto; padding: 14px 16px 28px; }
+    .top-pills { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .pill-group { display: flex; gap: 6px; align-items: center; }
+    .top-pill {
+      background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px;
+      padding: 6px 11px; font-size: 12px; font-weight: 800; color: #0f172a;
+      display: flex; align-items: center; gap: 5px;
     }
-    .hero-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #bfdbfe; font-weight: 700; }
-    .steps-num { font-size: 48px; font-weight: 950; line-height: 1.05; margin: 8px 0 6px; }
-    .goal-row { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 8px; }
-    .bar-bg { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
-    .bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #fbbf24); transition: width 0.25s ease; }
-
-    .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .mini-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 12px; text-align: center; }
-    .mini-val { font-size: 16px; font-weight: 800; }
-    .mini-lbl { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-
-    .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .btn { padding: 13px 14px; border-radius: 16px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; }
-    .btn-emerald { background: #10b981; color: #052e16; }
-    .btn-amber { background: linear-gradient(135deg, #fbbf24, #f97316); color: #0f172a; }
-    .btn-ghost { background: rgba(255,255,255,0.09); color: #f8fafc; }
-
-    .promo-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 16px; border-radius: 20px;
-      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.35);
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid #e2e8f0;
+      background: #fff; font-size: 16px; cursor: pointer;
     }
-    .promo-title { font-size: 14px; font-weight: 800; color: #fde68a; }
-    .promo-sub { font-size: 12px; color: #e2e8f0; margin-top: 2px; }
+
+    /* GAUGE */
+    .gauge-wrap { position: relative; width: 100%; max-width: 360px; height: 265px; margin: 6px auto 4px; }
+    .gauge-svg { width: 100%; height: 100%; overflow: visible; }
+    .mascot {
+      position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%);
+      width: 96px; height: 96px; border-radius: 28px;
+      background: linear-gradient(180deg, #fff7ed, #ffedd5);
+      border: 2px solid #fed7aa; display: flex; align-items: center; justify-content: center;
+      font-size: 52px; box-shadow: 0 10px 24px rgba(15,23,42,0.08);
+    }
+    .milestone-bubble {
+      position: absolute; transform: translate(-50%, -50%);
+      background: #fff; border: 1.5px solid #e2e8f0; border-radius: 999px;
+      padding: 3px 8px; font-size: 11px; font-weight: 800; color: #0f172a;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.08); white-space: nowrap;
+      cursor: pointer;
+    }
+    .milestone-bubble.done { background: #fef3c7; border-color: #f59e0b; }
+    .x2 {
+      position: absolute; top: -7px; right: -8px;
+      background: #7c3aed; color: #fff; font-size: 9px; font-weight: 900;
+      padding: 1px 5px; border-radius: 999px;
+    }
+
+    .steps-center { text-align: center; margin-top: -6px; }
+    .steps-big { font-size: 40px; font-weight: 950; letter-spacing: -1px; color: #0f172a; line-height: 1.05; }
+    .steps-sub { font-size: 13px; color: #64748b; font-weight: 600; margin-top: 2px; }
+
+    .claim-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0; }
+    .btn-claim {
+      flex: 1; max-width: 270px; padding: 14px 20px; border-radius: 18px; border: none;
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+      color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 10px 22px rgba(220, 38, 38, 0.32);
+      position: relative;
+    }
+    .btn-claim:disabled { background: #cbd5e1; box-shadow: none; color: #475569; cursor: default; }
+    .btn-share {
+      width: 46px; height: 46px; border-radius: 999px; border: 1.5px solid #fecaca;
+      background: #fff; color: #dc2626; font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 10px 8px; text-align: center;
+    }
+    .stat-v { font-size: 14px; font-weight: 900; color: #0f172a; }
+    .stat-l { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 2px; }
+
+    .banner-card {
+      background: linear-gradient(135deg, #14532d, #166534); color: #fff;
+      border-radius: 18px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; cursor: pointer;
+    }
+    .banner-btn {
+      background: #fff; color: #14532d; border: none; border-radius: 999px;
+      padding: 7px 14px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+
+    .sub-actions { display: flex; gap: 8px; }
+    .mini-btn {
+      flex: 1; padding: 10px; border-radius: 14px; border: 1px solid #e2e8f0;
+      background: #fff; color: #0f172a; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
 
     /* MAPPA */
     #map { height: 100%; width: 100%; }
-    .map-top { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 900; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
-    .pill { pointer-events: auto; background: rgba(15,23,42,0.9); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
-    .dot.off { background: #64748b; }
-    .map-fab { position: fixed; right: 14px; bottom: 94px; z-index: 900; width: 46px; height: 46px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.16); background: #0f172a; color: #fff; font-size: 18px; }
-    .pizza-icon { font-size: 26px; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5)); }
+    .map-hud { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 900; display: flex; justify-content: space-between; pointer-events: none; }
+    .hud-pill { pointer-events: auto; background: rgba(255,255,255,0.94); color: #0f172a; border: 1px solid #e2e8f0; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+    .dot.off { background: #94a3b8; }
+    .map-fab { position: fixed; right: 14px; bottom: 108px; z-index: 900; width: 48px; height: 48px; border-radius: 16px; border: 1px solid #e2e8f0; background: #fff; font-size: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .pizza-icon { font-size: 28px; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35)); }
 
     /* WECARDS */
-    .cards-wrap { padding: 18px 16px 32px; max-width: 440px; margin: 0 auto; }
+    .cards-page { max-width: 440px; margin: 0 auto; padding: 18px 16px 32px; }
     .wecard {
       position: relative; aspect-ratio: 3 / 4.1; border-radius: 26px; padding: 12px;
       background: linear-gradient(145deg, #fde68a, #f59e0b 45%, #ec4899 80%, #6366f1 100%);
-      box-shadow: 0 20px 45px rgba(0,0,0,0.55); transition: transform 0.18s ease-out; overflow: hidden;
+      box-shadow: 0 18px 36px rgba(15,23,42,0.22); transition: transform 0.18s ease-out; overflow: hidden;
     }
-    .wecard.locked { background: linear-gradient(145deg, #334155, #1e293b); }
+    .wecard.locked { background: linear-gradient(145deg, #cbd5e1, #64748b); }
     .wecard-inner {
       position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden;
       display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
-      background: radial-gradient(circle at 50% 28%, #fb923c 0%, #9a3412 55%, #1c1917 100%);
+      background: radial-gradient(circle at 50% 28%, #fb923c 0%, #9a3412 58%, #1c1917 100%);
+      color: #fff;
     }
-    .wecard.locked .wecard-inner { background: radial-gradient(circle at 50% 30%, #334155 0%, #0f172a 75%); filter: grayscale(0.8); }
+    .wecard.locked .wecard-inner { background: radial-gradient(circle at 50% 30%, #475569 0%, #0f172a 78%); filter: grayscale(0.8); }
     .holo-shine {
       position: absolute; inset: -40%; pointer-events: none; mix-blend-mode: screen;
       background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.08) 44%, rgba(255,255,255,0.42) 50%, rgba(56,189,248,0.28) 55%, transparent 65%);
       transform: translateX(var(--shine-x, -25%)) rotate(var(--shine-rot, 0deg));
     }
-    .wecard-top { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 8px; }
-    .badge { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.25); }
-    .wecard-art { position: relative; z-index: 2; flex: 1; display: flex; align-items: center; justify-content: center; font-size: 88px; }
-    .wecard-bottom { position: relative; z-index: 2; background: rgba(15,23,42,0.84); border: 1px solid rgba(255,255,255,0.18); border-radius: 18px; padding: 12px 14px; }
-    .unlock-row { display: flex; gap: 8px; margin-top: 8px; }
-    .pin-input { width: 92px; padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.35); color: #fff; text-align: center; }
+    .card-top { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 6px; }
+    .badge { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(15,23,42,0.72); }
+    .card-art { position: relative; z-index: 2; flex: 1; display: flex; align-items: center; justify-content: center; font-size: 86px; }
+    .card-bot { position: relative; z-index: 2; background: rgba(15,23,42,0.84); border-radius: 18px; padding: 12px 14px; }
+    .pin-row { display: flex; gap: 8px; margin-top: 8px; }
+    .pin-in { width: 92px; padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.35); color: #fff; text-align: center; }
+    .btn-gold { flex: 1; border: none; border-radius: 12px; background: linear-gradient(135deg, #fbbf24, #f97316); color: #0f172a; font-weight: 900; padding: 10px; cursor: pointer; }
 
-    /* BOTTOM NAV */
-    .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 74px; z-index: 1200;
-      background: rgba(15,23,42,0.96); border-top: 1px solid rgba(255,255,255,0.12);
-      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 10px 12px;
+    /* BOTTOM NAV SCURA STILE APP */
+    .dock-wrap { position: fixed; left: 12px; right: 12px; bottom: 10px; z-index: 1200; }
+    .dock {
+      max-width: 460px; margin: 0 auto; height: 66px; border-radius: 26px;
+      background: #1e293b; display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 6px; box-shadow: 0 12px 28px rgba(15,23,42,0.28);
     }
-    .nav-btn { background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
-    .nav-btn.active { color: #fff; }
-    .nav-btn span { font-size: 20px; }
+    .dock-btn { background: none; border: none; color: #cbd5e1; font-size: 11px; font-weight: 700; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+    .dock-btn.active { background: rgba(255,255,255,0.12); color: #f97316; }
+    .dock-btn span { font-size: 19px; }
   </style>
 </head>
 <body>
-  <!-- 1. HOME CONTAPASSI -->
+  <!-- HOME -->
   <section class="view active" id="view-home">
-    <div class="home-wrap">
-      <div class="home-top">
-        <div class="brand">Atlasia</div>
-        <div class="chip" id="cardsChip">✨ 0/1 WeCards</div>
-      </div>
-
-      <div class="hero-card">
-        <div class="hero-label">Passi di oggi</div>
-        <div class="steps-num" id="stepsNum">0</div>
-        <div class="goal-row">
-          <span id="goalText">Obiettivo: 6.000 passi</span>
-          <span id="pctText">0%</span>
+    <div class="home">
+      <div class="top-pills">
+        <button class="icon-btn" id="btnSensorBell" title="Attiva sensore">🔔</button>
+        <div class="pill-group">
+          <div class="top-pill">🪙 <span id="coinsTop">0</span></div>
+          <div class="top-pill">🃏 <span id="cardsTop">0/1</span></div>
+          <div class="top-pill">🔥 <span id="streakTop">1</span></div>
         </div>
-        <div class="bar-bg"><div class="bar-fill" id="goalBar"></div></div>
+        <button class="icon-btn" onclick="switchTab('cards')" title="WeCards">💎</button>
       </div>
 
-      <div class="mini-grid">
-        <div class="mini-card"><div class="mini-val" id="kmEst">0.00 km</div><div class="mini-lbl">Stima km</div></div>
-        <div class="mini-card"><div class="mini-val" id="kcalEst">0</div><div class="mini-lbl">kcal</div></div>
-        <div class="mini-card"><div class="mini-val" id="sensorState">Off</div><div class="mini-lbl">Sensore</div></div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 320 230">
+          <!-- Arco sfondo -->
+          <path id="gaugeBg" d="M 38 196 A 128 128 0 1 1 282 196" fill="none" stroke="#fee2e2" stroke-width="18" stroke-linecap="round" />
+          <!-- Arco progresso rosso -->
+          <path id="gaugeFill" d="M 38 196 A 128 128 0 1 1 282 196" fill="none" stroke="#dc2626" stroke-width="18" stroke-linecap="round" stroke-dasharray="560" stroke-dashoffset="560" />
+        </svg>
+
+        <!-- Bolle tappe intorno all'arco -->
+        <div class="milestone-bubble" style="left:10%;top:74%;" onclick="claimMilestone(2500,1)">🪙 1<span class="x2">x2</span></div>
+        <div class="milestone-bubble" style="left:9%;top:42%;" onclick="claimMilestone(5000,3)">🪙 3<span class="x2">x2</span></div>
+        <div class="milestone-bubble" style="left:36%;top:9%;" onclick="claimMilestone(10000,8)">🪙 8<span class="x2">x2</span></div>
+        <div class="milestone-bubble" style="left:66%;top:9%;" onclick="claimMilestone(15000,10)">🪙 10<span class="x2">x2</span></div>
+        <div class="milestone-bubble" style="left:92%;top:42%;" onclick="claimMilestone(20000,15)">🪙 15<span class="x2">x2</span></div>
+
+        <div class="mascot" id="mascot">🐼</div>
       </div>
 
-      <div class="home-actions">
-        <button class="btn btn-emerald" id="btnToggleSensor">Attiva contapassi</button>
-        <button class="btn btn-ghost" id="btnAddSteps">+500 test</button>
+      <div class="steps-center">
+        <div class="steps-big" id="stepsBig">0</div>
+        <div class="steps-sub"><span id="validatedBig">0</span> convalidati • obiettivo 20.000</div>
       </div>
 
-      <div class="promo-banner" onclick="switchTab('cards')">
+      <div class="claim-row">
+        <button class="btn-claim" id="btnClaim">Convalida i passi</button>
+        <button class="btn-share" id="btnShare" title="Condividi">↑</button>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-box"><div class="stat-v" id="kmVal">0.00 km</div><div class="stat-l">Distanza</div></div>
+        <div class="stat-box"><div class="stat-v" id="sensorLbl">Off</div><div class="stat-l">Sensore</div></div>
+        <div class="stat-box"><div class="stat-v" id="earnedLbl">0</div><div class="stat-l">Guadagnati</div></div>
+      </div>
+
+      <div class="banner-card" onclick="switchTab('cards')">
         <div>
-          <div class="promo-title">🍕 Pizzeria Da Ciro</div>
-          <div class="promo-sub">Mangia lì, chiedi il PIN e sblocca la WeCard</div>
+          <div style="font-size:14px;font-weight:900;">🍕 Pizzeria Da Ciro • WeCard Rara</div>
+          <div style="font-size:12px;opacity:0.9;">Mangia lì, chiedi il PIN e sblocca la figurina</div>
         </div>
-        <button class="btn btn-amber" style="padding:10px 12px;">Apri</button>
+        <button class="banner-btn">Vedi</button>
+      </div>
+
+      <div class="sub-actions">
+        <button class="mini-btn" id="btnToggleSensor">Attiva contapassi</button>
+        <button class="mini-btn" id="btnSimSteps">+2.500 passi test</button>
       </div>
     </div>
   </section>
 
-  <!-- 2. MAPPA GPS -->
+  <!-- MAPPA -->
   <section class="view" id="view-map">
-    <div class="map-top">
-      <div class="pill"><span class="dot off" id="gpsDot"></span><span id="gpsStatus">In attesa GPS…</span></div>
-      <div class="pill" id="accPill">±-- m</div>
+    <div class="map-hud">
+      <div class="hud-pill"><span class="dot off" id="gpsDot"></span><span id="gpsTxt">In attesa GPS…</span></div>
+      <div class="hud-pill" id="accTxt">±-- m</div>
     </div>
-    <button class="map-fab" id="btnCenter" title="Centra">🎯</button>
+    <button class="map-fab" id="btnCenter">🎯</button>
     <div id="map"></div>
   </section>
 
-  <!-- 3. WECARDS -->
+  <!-- WECARDS -->
   <section class="view" id="view-cards">
-    <div class="cards-wrap">
+    <div class="cards-page">
       <h2 style="margin:0 0 14px;font-size:20px;">✨ Le tue WeCards</h2>
-      <div id="cardsContainer"></div>
-      <p style="font-size:12px;color:#94a3b8;text-align:center;margin-top:12px;">PIN demo pizzeria: <b>1234</b></p>
+      <div id="cardsList"></div>
+      <p style="font-size:12px;color:#64748b;text-align:center;margin-top:12px;">PIN demo pizzeria: <b>1234</b></p>
     </div>
   </section>
 
-  <!-- BARRA IN BASSO -->
-  <nav class="nav">
-    <button class="nav-btn active" data-tab="home"><span>🦶</span>Home</button>
-    <button class="nav-btn" data-tab="map"><span>🗺️</span>Mappa</button>
-    <button class="nav-btn" data-tab="cards"><span>🃏</span>WeCards</button>
-  </nav>
+  <!-- DOCK -->
+  <div class="dock-wrap">
+    <nav class="dock">
+      <button class="dock-btn active" data-tab="home"><span>🏠</span>Attività</button>
+      <button class="dock-btn" data-tab="map"><span>🗺️</span>Mappa</button>
+      <button class="dock-btn" data-tab="cards"><span>🃏</span>WeCards</button>
+    </nav>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const GOAL = 6000;
-    const STEPS_KEY = 'atlasia_steps_' + new Date().toISOString().slice(0, 10);
-    const CARDS_KEY = 'atlasia_wecards_v1';
+    const GOAL = 20000;
+    const DAY = new Date().toISOString().slice(0, 10);
+    const K_STEPS = 'atlasia_steps_' + DAY;
+    const K_VAL = 'atlasia_val_' + DAY;
+    const K_COINS = 'atlasia_coins_v1';
+    const K_CARDS = 'atlasia_wecards_v1';
 
-    let steps = Number(localStorage.getItem(STEPS_KEY) || 0);
-    let unlocked = JSON.parse(localStorage.getItem(CARDS_KEY) || '{}');
+    let steps = Number(localStorage.getItem(K_STEPS) || 0);
+    let validated = Number(localStorage.getItem(K_VAL) || 0);
+    let coins = Number(localStorage.getItem(K_COINS) || 0);
+    let unlocked = JSON.parse(localStorage.getItem(K_CARDS) || '{}');
     let sensorOn = false, lastMag = 0, lastStepTs = 0;
 
     const partnerCards = [{
       id: 'pizzeria_demo', name: 'Pizzeria Da Ciro', rarity: 'Rara • Partner',
       emblem: '🍕', reward: 'Bibita omaggio o 10% di sconto',
-      lat: 41.0005, lng: 14.2005, radiusMeters: 80, pin: '1234'
+      lat: 41.0005, lng: 14.2005, pin: '1234'
     }];
 
     function switchTab(tab) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('view-' + tab).classList.add('active');
       if (tab === 'map') setTimeout(() => map.invalidateSize(), 60);
       if (tab === 'cards') renderCards();
     }
-    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll('.dock-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
     function renderHome() {
-      document.getElementById('stepsNum').textContent = steps.toLocaleString('it-IT');
-      const pct = Math.min(100, Math.round((steps / GOAL) * 100));
-      document.getElementById('pctText').textContent = pct + '%';
-      document.getElementById('goalBar').style.width = pct + '%';
-      document.getElementById('kmEst').textContent = ((steps * 0.75) / 1000).toFixed(2) + ' km';
-      document.getElementById('kcalEst').textContent = Math.round(steps * 0.04);
-      document.getElementById('sensorState').textContent = sensorOn ? 'Attivo' : 'Off';
+      const pct = Math.min(1, steps / GOAL);
+      const fill = document.getElementById('gaugeFill');
+      const totalLen = fill.getTotalLength ? fill.getTotalLength() : 560;
+      fill.style.strokeDasharray = totalLen;
+      fill.style.strokeDashoffset = totalLen * (1 - pct);
+
+      document.getElementById('stepsBig').textContent = steps.toLocaleString('it-IT');
+      document.getElementById('validatedBig').textContent = validated.toLocaleString('it-IT');
+      document.getElementById('coinsTop').textContent = coins.toLocaleString('it-IT');
+      document.getElementById('earnedLbl').textContent = coins.toLocaleString('it-IT');
+      document.getElementById('kmVal').textContent = ((steps * 0.75) / 1000).toFixed(2) + ' km';
+      document.getElementById('sensorLbl').textContent = sensorOn ? 'Attivo' : 'Off';
       const done = partnerCards.filter(c => unlocked[c.id]).length;
-      document.getElementById('cardsChip').textContent = `✨ ${done}/${partnerCards.length} WeCards`;
+      document.getElementById('cardsTop').textContent = `${done}/${partnerCards.length}`;
+
+      const pending = Math.max(0, steps - validated);
+      const btnClaim = document.getElementById('btnClaim');
+      btnClaim.disabled = pending === 0;
+      btnClaim.textContent = pending > 0 ? `Convalida ${pending.toLocaleString('it-IT')} passi` : 'Passi convalidati';
     }
 
     function addSteps(n) {
       steps += n;
-      localStorage.setItem(STEPS_KEY, String(steps));
+      localStorage.setItem(K_STEPS, String(steps));
       renderHome();
     }
 
-    function handleMotion(e) {
+    document.getElementById('btnClaim').onclick = () => {
+      const pending = Math.max(0, steps - validated);
+      if (!pending) return;
+      const gained = Math.max(1, Math.floor(pending / 500));
+      validated = steps;
+      coins += gained;
+      localStorage.setItem(K_VAL, String(validated));
+      localStorage.setItem(K_COINS, String(coins));
+      renderHome();
+      alert(`Hai convalidato ${pending.toLocaleString('it-IT')} passi e guadagnato ${gained} monete!`);
+    };
+
+    window.claimMilestone = function(reqSteps, reward) {
+      if (steps < reqSteps) return alert(`Ti servono ${reqSteps.toLocaleString('it-IT')} passi per questo bonus.`);
+      coins += reward;
+      localStorage.setItem(K_COINS, String(coins));
+      renderHome();
+      alert(`Bonus riscattato: +${reward} monete!`);
+    };
+
+    function onMotion(e) {
       const a = e.accelerationIncludingGravity;
       if (!a || a.x == null) return;
       const mag = Math.hypot(a.x, a.y, a.z);
@@ -219,9 +325,9 @@
       lastMag = mag;
     }
 
-    document.getElementById('btnToggleSensor').onclick = async () => {
+    async function toggleSensor() {
       if (sensorOn) {
-        window.removeEventListener('devicemotion', handleMotion);
+        window.removeEventListener('devicemotion', onMotion);
         sensorOn = false;
         document.getElementById('btnToggleSensor').textContent = 'Attiva contapassi';
         renderHome();
@@ -229,14 +335,20 @@
       }
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
         const res = await DeviceMotionEvent.requestPermission();
-        if (res !== 'granted') return alert('Permesso sensore movimento negato.');
+        if (res !== 'granted') return alert('Permesso sensore negato.');
       }
-      window.addEventListener('devicemotion', handleMotion);
+      window.addEventListener('devicemotion', onMotion);
       sensorOn = true;
       document.getElementById('btnToggleSensor').textContent = 'Ferma contapassi';
       renderHome();
+    }
+    document.getElementById('btnToggleSensor').onclick = toggleSensor;
+    document.getElementById('btnSensorBell').onclick = toggleSensor;
+    document.getElementById('btnSimSteps').onclick = () => addSteps(2500);
+    document.getElementById('btnShare').onclick = () => {
+      if (navigator.share) navigator.share({ title: 'Atlasia', text: `Oggi ho fatto ${steps} passi su Atlasia!` });
+      else alert(`Oggi hai fatto ${steps} passi su Atlasia!`);
     };
-    document.getElementById('btnAddSteps').onclick = () => addSteps(500);
 
     // MAPPA
     const map = L.map('map', { zoomControl: false }).setView([41.0, 14.2], 14);
@@ -251,42 +363,40 @@
         const { latitude: lat, longitude: lng, accuracy } = pos.coords;
         lastPos = [lat, lng];
         document.getElementById('gpsDot').classList.remove('off');
-        document.getElementById('gpsStatus').textContent = 'GPS attivo';
-        document.getElementById('accPill').textContent = `±${Math.round(accuracy)} m`;
+        document.getElementById('gpsTxt').textContent = 'GPS attivo';
+        document.getElementById('accTxt').textContent = `±${Math.round(accuracy)} m`;
         if (!userMarker) {
-          userMarker = L.circleMarker(lastPos, { radius: 9, color: '#fff', weight: 3, fillColor: '#3b82f6', fillOpacity: 1 }).addTo(map);
-          accCircle = L.circle(lastPos, { radius: accuracy, color: '#3b82f6', weight: 1, fillOpacity: 0.12 }).addTo(map);
+          userMarker = L.circleMarker(lastPos, { radius: 9, color: '#fff', weight: 3, fillColor: '#dc2626', fillOpacity: 1 }).addTo(map);
+          accCircle = L.circle(lastPos, { radius: accuracy, color: '#dc2626', weight: 1, fillOpacity: 0.12 }).addTo(map);
         } else {
           userMarker.setLatLng(lastPos);
           accCircle.setLatLng(lastPos).setRadius(accuracy);
         }
         if (!centered) { map.setView(lastPos, 16); centered = true; }
-      }, () => {
-        document.getElementById('gpsStatus').textContent = 'GPS non disponibile';
-      }, { enableHighAccuracy: true, maximumAge: 3000 });
+      }, () => { document.getElementById('gpsTxt').textContent = 'GPS non disponibile'; }, { enableHighAccuracy: true, maximumAge: 3000 });
     }
     document.getElementById('btnCenter').onclick = () => lastPos && map.setView(lastPos, 17);
 
     // WECARDS
     function renderCards() {
-      document.getElementById('cardsContainer').innerHTML = partnerCards.map(c => {
+      document.getElementById('cardsList').innerHTML = partnerCards.map(c => {
         const info = unlocked[c.id];
         return `
           <div class="wecard ${info ? '' : 'locked'}" id="card_${c.id}">
             <div class="wecard-inner">
               <div class="holo-shine"></div>
-              <div class="wecard-top">
+              <div class="card-top">
                 <span class="badge">${c.rarity}</span>
                 <span class="badge">${info ? '✓ IN COLLEZIONE' : '🔒 BLOCCATA'}</span>
               </div>
-              <div class="wecard-art">${c.emblem}</div>
-              <div class="wecard-bottom">
+              <div class="card-art">${c.emblem}</div>
+              <div class="card-bot">
                 <div style="font-size:18px;font-weight:900;">${c.name}</div>
                 <div style="font-size:12px;color:#fde68a;margin:3px 0 6px;">🎁 ${c.reward}</div>
                 ${info ? `<div style="font-size:11px;color:#cbd5e1;">Sbloccata il ${info.date}</div>` : `
-                  <div class="unlock-row">
-                    <input class="pin-input" id="pin_${c.id}" placeholder="PIN" maxlength="8" inputmode="numeric" />
-                    <button class="btn btn-amber" style="flex:1" onclick="unlockCard('${c.id}')">Sblocca</button>
+                  <div class="pin-row">
+                    <input class="pin-in" id="pin_${c.id}" placeholder="PIN" maxlength="8" inputmode="numeric" />
+                    <button class="btn-gold" onclick="unlockCard('${c.id}')">Sblocca</button>
                   </div>
                 `}
               </div>
@@ -294,15 +404,13 @@
           </div>`;
       }).join('');
     }
-
     window.unlockCard = function(id) {
       const card = partnerCards.find(c => c.id === id);
       const pin = (document.getElementById('pin_' + id).value || '').trim();
       if (pin !== card.pin) return alert('PIN errato (demo: 1234).');
       unlocked[id] = { date: new Date().toLocaleDateString('it-IT') };
-      localStorage.setItem(CARDS_KEY, JSON.stringify(unlocked));
-      renderCards();
-      renderHome();
+      localStorage.setItem(K_CARDS, JSON.stringify(unlocked));
+      renderCards(); renderHome();
     };
 
     window.addEventListener('deviceorientation', e => {
