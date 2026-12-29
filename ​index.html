@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#f59e0b" />
-  <title>Atlasia</title>
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>Atlasia — Clash Royale Album</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -12,295 +12,325 @@
     html, body {
       height: 100%; width: 100%; margin: 0; padding: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #27150a; background: #fde68a; overflow: hidden;
+      background: #0f172a; color: #f8fafc; overflow: hidden;
     }
 
     .view { display: none; height: calc(100% - 76px); width: 100%; overflow-y: auto; position: relative; }
     .view.active { display: block; }
 
-    /* HOME CARTOON / ARCADE */
-    .home-bg {
+    /* CLASH ROYALE FRAME */
+    .cr-shell {
       min-height: 100%;
-      background: linear-gradient(180deg, #ffdf8e 0%, #ffc857 42%, #fff3d1 100%);
-      padding: 12px 14px 28px;
+      background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 22%, #0f172a 100%);
+      padding: 10px 12px 26px;
     }
-    .home-wrap { max-width: 460px; margin: 0 auto; }
+    .cr-wrap { max-width: 480px; margin: 0 auto; }
 
-    .top-hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .hud-box {
-      background: #fffbeb; border: 2.5px solid #92400e; border-radius: 14px;
-      padding: 5px 6px; text-align: center; box-shadow: 0 3px 0 #92400e;
+    .cr-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, #2563eb, #1e3a8a);
+      border: 2.5px solid #93c5fd; border-radius: 16px;
+      padding: 7px 10px; box-shadow: 0 4px 0 #09132b; margin-bottom: 8px;
     }
-    .hud-num { font-size: 12px; font-weight: 950; line-height: 1.1; }
-    .hud-lbl { font-size: 9px; font-weight: 800; color: #78350f; }
-
-    .greet { text-align: center; margin-bottom: 10px; }
-    .greet h1 {
-      margin: 0; font-size: 27px; font-weight: 950; color: #fff;
-      -webkit-text-stroke: 1.5px #7c2d12; text-shadow: 0 3px 0 #7c2d12;
-      letter-spacing: -0.5px;
+    .cr-pill {
+      background: rgba(9, 19, 43, 0.75); border: 1.5px solid #fbbf24;
+      border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 900; color: #fde68a;
+      white-space: nowrap;
     }
-    .greet p { margin: 2px 0 0; font-size: 13px; font-weight: 800; color: #78350f; }
-
-    .hero-row { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 10px; align-items: center; margin-bottom: 10px; }
-    .mascot-box {
-      background: rgba(255,255,255,0.45); border: 2.5px solid #b45309;
-      border-radius: 24px; padding: 12px 8px; text-align: center;
-      box-shadow: inset 0 2px 0 rgba(255,255,255,0.7);
-    }
-    .mascot-emoji { font-size: 64px; line-height: 1; filter: drop-shadow(0 5px 0 rgba(124,45,18,0.22)); }
-    .mascot-tag {
-      margin-top: 6px; display: inline-block; background: #fff; border: 2px solid #92400e;
-      border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 900; color: #7c2d12;
+    .cr-logo {
+      background: linear-gradient(180deg, #fde047, #d97706);
+      color: #3b1904; border: 2px solid #fef08a; border-radius: 10px;
+      padding: 3px 12px; font-size: 13px; font-weight: 950; letter-spacing: 0.8px;
+      box-shadow: 0 2px 0 #78350f;
     }
 
-    .ring-wrap {
-      position: relative; width: 152px; height: 152px; margin: 0 auto;
+    .cr-subtabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: rgba(9, 19, 43, 0.65); border: 2px solid #3b82f6;
+      border-radius: 14px; padding: 5px; margin-bottom: 10px;
+    }
+    .cr-subbtn {
+      border: none; border-radius: 10px; padding: 7px 4px;
+      background: transparent; color: #bfdbfe; font-size: 11px; font-weight: 900;
+      cursor: pointer;
+    }
+    .cr-subbtn.active {
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      color: #fff; box-shadow: inset 0 1px 0 #93c5fd, 0 2px 0 #09132b;
+    }
+
+    .cr-panel {
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 2.5px solid #60a5fa; border-radius: 20px;
+      padding: 12px; box-shadow: 0 6px 0 #09132b; margin-bottom: 12px;
+    }
+    .cr-select {
+      width: 100%; padding: 9px 12px; border-radius: 12px;
+      border: 2px solid #fbbf24; background: #0f172a; color: #fef08a;
+      font-size: 12px; font-weight: 900; margin-bottom: 10px;
+    }
+
+    /* 2-COLUMN CLASH CARDS */
+    .cr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cr-card {
+      position: relative; border-radius: 18px; padding: 6px;
+      background: linear-gradient(180deg, #fde68a, #b45309);
+      border: 2px solid #fef3c7; box-shadow: 0 5px 0 #09132b;
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    .cr-card:active { transform: scale(0.97); }
+    .cr-card.rare { background: linear-gradient(180deg, #f97316, #9a3412); }
+    .cr-card.epic { background: linear-gradient(180deg, #c084fc, #6b21a8); }
+    .cr-card.legendary { background: linear-gradient(180deg, #fef08a, #ec4899 55%, #7c3aed); }
+    .cr-card.locked { background: linear-gradient(180deg, #475569, #1e293b); opacity: 0.85; }
+
+    .cr-card-inner {
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
+      border-radius: 13px; overflow: hidden; color: #0f172a;
+      border: 1.5px solid rgba(15,23,42,0.25);
+    }
+    .cr-card.locked .cr-card-inner { background: #1e293b; color: #94a3b8; }
+
+    .cr-art-box {
+      position: relative; height: 112px;
+      background: radial-gradient(circle at 50% 25%, #fffbeb, #fde68a);
       display: flex; align-items: center; justify-content: center;
+      border-bottom: 2px solid rgba(15,23,42,0.14);
     }
+    .cr-card.locked .cr-art-box { background: #0f172a; }
+    .cr-dup {
+      position: absolute; top: 6px; left: 6px;
+      background: #dc2626; color: #fff; border: 2px solid #fff;
+      border-radius: 999px; font-size: 10px; font-weight: 950; padding: 1px 7px;
+      box-shadow: 0 2px 0 #7f1d1d;
+    }
+    .cr-rar-tag {
+      position: absolute; top: 6px; right: 6px;
+      background: rgba(15,23,42,0.82); color: #fde047;
+      border-radius: 999px; font-size: 9px; font-weight: 900; padding: 2px 6px;
+    }
+    .cr-meta { padding: 7px 8px 6px; text-align: center; }
+    .cr-title { font-size: 11px; font-weight: 950; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cr-city { font-size: 10px; font-weight: 700; color: #475569; margin-top: 1px; }
+    .cr-card.locked .cr-city { color: #64748b; }
+
+    .cr-prog-wrap { padding: 0 7px 7px; }
+    .cr-prog-bar {
+      position: relative; height: 15px; border-radius: 999px;
+      background: #0f172a; overflow: hidden; border: 1.5px solid #334155;
+    }
+    .cr-prog-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #2563eb); }
+    .cr-card.legendary .cr-prog-fill { background: linear-gradient(90deg, #f59e0b, #eab308); }
+    .cr-prog-txt {
+      position: relative; z-index: 2; margin-top: -14px;
+      font-size: 9px; font-weight: 950; color: #fff; text-align: center;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    /* WALK TAB */
+    .walk-hero {
+      text-align: center; padding: 14px;
+      background: linear-gradient(180deg, #ffdf8e, #ffc857);
+      border: 2.5px solid #92400e; border-radius: 20px; color: #27150a;
+      box-shadow: 0 5px 0 #78350f; margin-bottom: 12px;
+    }
+    .ring-wrap { position: relative; width: 146px; height: 146px; margin: 10px auto; }
     .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-center {
       position: absolute; inset: 14px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 25%, #ffffff, #fef3c7);
-      border: 3px solid #d97706;
+      background: #fffbeb; border: 3px solid #d97706;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 6px 16px rgba(124,45,18,0.18);
     }
-    .ring-num { font-size: 26px; font-weight: 950; color: #7c2d12; line-height: 1; }
-    .ring-sub { font-size: 11px; font-weight: 800; color: #92400e; margin-top: 2px; }
-
-    .quest-line { text-align: center; font-size: 12px; font-weight: 800; color: #451a03; margin: 6px 0 10px; }
-
-    .cta-pack {
-      width: 100%; padding: 13px 16px; border-radius: 20px;
-      border: 3px solid #78350f;
-      background: linear-gradient(180deg, #fde047, #f59e0b);
-      color: #451a03; font-size: 15px; font-weight: 950; letter-spacing: 0.2px;
-      box-shadow: 0 5px 0 #78350f; cursor: pointer; margin-bottom: 14px;
+    .cr-cta {
+      width: 100%; padding: 13px; border-radius: 16px; border: 2.5px solid #fef08a;
+      background: linear-gradient(180deg, #f59e0b, #d97706); color: #27150a;
+      font-size: 14px; font-weight: 950; box-shadow: 0 4px 0 #78350f; cursor: pointer;
     }
-    .cta-pack:active { transform: translateY(3px); box-shadow: 0 2px 0 #78350f; }
-
-    .album-panel {
-      background: #fffdf7; border: 2.5px solid #92400e; border-radius: 22px;
-      padding: 12px; box-shadow: 0 5px 0 #92400e; margin-bottom: 12px;
-    }
-    .album-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .album-head h2 { margin: 0; font-size: 16px; font-weight: 950; color: #7c2d12; }
-    .album-head span { font-size: 11px; font-weight: 800; color: #92400e; }
-
-    .city-filter {
-      width: 100%; padding: 8px 10px; border-radius: 12px;
-      border: 2px solid #92400e; background: #fffbeb;
-      color: #451a03; font-size: 12px; font-weight: 900; margin-bottom: 10px;
+    .cr-btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .cr-btn-sec {
+      flex: 1; padding: 10px; border-radius: 12px; border: 2px solid #93c5fd;
+      background: #1e3a8a; color: #fff; font-size: 12px; font-weight: 900; cursor: pointer;
     }
 
-    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .mini-card {
-      position: relative;
-      background: #fef3c7; border: 2px solid #92400e; border-radius: 14px;
-      padding: 6px; text-align: center; cursor: pointer;
-    }
-    .mini-card.unlocked { background: linear-gradient(180deg, #fef08a, #fdba74); }
-    .mini-card.legendary.unlocked { background: linear-gradient(180deg, #fde047, #f472b6); }
-    .mini-card.epic.unlocked { background: linear-gradient(180deg, #ddd6fe, #c084fc); }
-    .dup-badge {
-      position: absolute; top: -6px; right: -5px;
-      background: #dc2626; color: #fff; border: 2px solid #78350f;
-      border-radius: 999px; font-size: 9px; font-weight: 950; padding: 1px 5px;
-    }
-    .mini-title { font-size: 9px; font-weight: 950; text-transform: uppercase; color: #451a03; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-art {
-      margin: 5px 0; height: 54px; border-radius: 10px;
-      background: #fff; border: 1.5px solid #b45309;
-      display: flex; align-items: center; justify-content: center; font-size: 28px;
-    }
-    .mini-rar { display: inline-block; font-size: 8px; font-weight: 900; padding: 2px 6px; border-radius: 999px; background: #7c2d12; color: #fff; }
-    .mini-perk { font-size: 8.5px; font-weight: 700; color: #451a03; margin-top: 3px; line-height: 1.2; }
-
-    .bottom-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: rgba(255,255,255,0.75); border: 2px solid #b45309; border-radius: 18px;
-      padding: 9px 6px; text-align: center; font-size: 11px; font-weight: 900; color: #451a03;
-    }
-    .bottom-stats small { display: block; font-size: 9px; font-weight: 700; color: #78350f; }
-
-    .tools-row { display: flex; gap: 8px; margin-top: 10px; }
-    .tool-btn {
-      flex: 1; padding: 9px; border-radius: 14px; border: 2px solid #92400e;
-      background: #fff; color: #7c2d12; font-size: 11px; font-weight: 900; cursor: pointer;
-    }
-
-    /* MAPPA + TIMBRI CARTOON */
+    /* MAP */
     #map { height: 100%; width: 100%; }
     .map-bar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 900; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; flex-wrap: wrap; }
-    .map-pill { pointer-events: auto; background: #fffbeb; border: 2.5px solid #92400e; border-radius: 999px; padding: 7px 11px; font-size: 11px; font-weight: 900; color: #451a03; box-shadow: 0 3px 0 #92400e; cursor: pointer; }
-    .map-pill.test-on { background: #fde047; }
+    .map-pill { pointer-events: auto; background: #1e3a8a; border: 2px solid #fbbf24; border-radius: 999px; padding: 7px 11px; font-size: 11px; font-weight: 900; color: #fde68a; cursor: pointer; }
     .map-fabs { position: fixed; right: 14px; bottom: 96px; z-index: 900; display: flex; flex-direction: column; gap: 8px; }
-    .map-fab { width: 48px; height: 48px; border-radius: 16px; border: 2.5px solid #92400e; background: #fde047; font-size: 18px; box-shadow: 0 4px 0 #92400e; cursor: pointer; }
-    .pizza-pin { font-size: 30px; filter: drop-shadow(0 3px 0 #7c2d12); }
+    .map-fab { width: 48px; height: 48px; border-radius: 16px; border: 2px solid #fbbf24; background: #1e3a8a; color: #fde047; font-size: 18px; cursor: pointer; }
+    .stamp-marker { position: relative; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; }
+    .stamp-marker.claimed { opacity: 0.5; filter: grayscale(0.8); }
+    .stamp-glyph { position: relative; z-index: 2; font-size: 18px; }
+    .stamp-badge { position: absolute; bottom: -2px; right: -2px; z-index: 3; background: #fde047; color: #3b1904; border: 2px solid #78350f; border-radius: 999px; font-size: 9px; font-weight: 950; padding: 0 4px; }
 
-    .stamp-marker {
-      position: relative; width: 54px; height: 54px;
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 0.15s ease;
-    }
-    .stamp-marker:active { transform: scale(0.92); }
-    .stamp-marker.claimed { opacity: 0.55; filter: grayscale(0.75); }
-    .stamp-glyph { position: relative; z-index: 2; font-size: 20px; line-height: 1; transform: translateY(-1px); }
-    .stamp-badge {
-      position: absolute; bottom: -2px; right: -2px; z-index: 3;
-      background: #fde047; color: #451a03; border: 2px solid #78350f;
-      border-radius: 999px; font-size: 9px; font-weight: 950; padding: 0 4px;
-    }
-
-    /* MODAL SBLOCCO CARTA */
-    .modal-bg { position: fixed; inset: 0; z-index: 2000; background: rgba(28,15,5,0.72); display: none; align-items: center; justify-content: center; padding: 16px; }
+    /* INSPECT MODAL (CARTA INGRANDITA + FRASE + DISEGNO) */
+    .modal-bg { position: fixed; inset: 0; z-index: 2000; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 380px; background: #fffbeb; border: 3px solid #78350f; border-radius: 24px; padding: 18px; text-align: center; box-shadow: 0 8px 0 #78350f; }
-    .pin-input { width: 140px; padding: 10px; border-radius: 14px; border: 2px solid #92400e; font-size: 18px; font-weight: 900; text-align: center; margin: 10px 0; }
-
-    /* BOTTOM NAV CARTOON */
-    .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 76px; z-index: 1200;
-      background: linear-gradient(180deg, #60a5fa, #2563eb);
-      border-top: 3px solid #1e3a8a;
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px 10px; gap: 4px;
+    .inspect-card {
+      width: 100%; max-width: 360px; border-radius: 26px; padding: 10px;
+      background: linear-gradient(160deg, #fde047, #f97316 50%, #7c3aed);
+      border: 3px solid #fffbeb; box-shadow: 0 22px 50px rgba(0,0,0,0.65);
+      transition: transform 0.16s ease-out;
     }
-    .nbtn {
-      border: 2px solid transparent; border-radius: 16px; background: transparent;
-      color: #eff6ff; font-size: 10px; font-weight: 900;
+    .inspect-inner {
+      background: linear-gradient(180deg, #fffbeb, #fef3c7);
+      border-radius: 20px; padding: 16px; color: #1e293b; text-align: center;
+    }
+    .inspect-art {
+      height: 180px; border-radius: 16px;
+      background: radial-gradient(circle at 50% 30%, #ffffff, #fde68a);
+      border: 2px solid #d97706;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+    }
+    .inspect-quote {
+      font-style: italic; font-size: 13px; font-weight: 700; color: #78350f;
+      background: rgba(254, 243, 199, 0.9); border-left: 4px solid #d97706;
+      padding: 10px 12px; border-radius: 10px; margin: 10px 0 14px; text-align: left;
+    }
+    .pin-in { width: 130px; padding: 9px; border-radius: 12px; border: 2px solid #92400e; font-size: 16px; font-weight: 900; text-align: center; margin-bottom: 10px; }
+
+    /* BOTTOM 5-TAB DOCK (CLASH STYLE) */
+    .dock {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 76px; z-index: 1200;
+      background: linear-gradient(180deg, #1e3a8a, #0f172a);
+      border-top: 3px solid #60a5fa;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px 10px; gap: 3px;
+    }
+    .d-btn {
+      border: 2px solid transparent; border-radius: 14px; background: transparent;
+      color: #cbd5e1; font-size: 9.5px; font-weight: 900;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
     }
-    .nbtn.active { background: #fde047; color: #451a03; border-color: #78350f; transform: translateY(-3px); }
-    .nbtn span { font-size: 20px; }
+    .d-btn.active { background: linear-gradient(180deg, #fde047, #f59e0b); color: #27150a; border-color: #fffbeb; transform: translateY(-3px); }
+    .d-btn span { font-size: 18px; }
   </style>
 </head>
 <body>
-  <!-- 1. CAMMINA (HOME) -->
-  <section class="view active" id="view-walk">
-    <div class="home-bg">
-      <div class="home-wrap">
-        <div class="top-hud">
-          <div class="hud-box"><div class="hud-num" id="hudSteps">0</div><div class="hud-lbl">Passi</div></div>
-          <div class="hud-box"><div class="hud-num" id="hudCoins">0</div><div class="hud-lbl">Monete</div></div>
-          <div class="hud-box"><div class="hud-num" id="hudCards">0/200</div><div class="hud-lbl">CARTE</div></div>
-          <div class="hud-box"><div class="hud-num" id="hudStamps">0/5</div><div class="hud-lbl">Timbri</div></div>
+  <!-- 1. MAPPA -->
+  <section class="view" id="view-map">
+    <div class="map-bar">
+      <div class="map-pill" id="gpsPill">GPS in attesa…</div>
+      <div class="map-pill" id="stampsPill">🎟️ Timbri: 0/5</div>
+      <button class="map-pill" id="btnTestMode">🧪 Test: ON</button>
+    </div>
+    <div class="map-fabs">
+      <button class="map-fab" id="btnCenter">🎯</button>
+      <button class="map-fab" id="btnRespawn">🎲</button>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <!-- 2. ALBUM (STILE CLASH ROYALE) -->
+  <section class="view active" id="view-album">
+    <div class="cr-shell">
+      <div class="cr-wrap">
+        <div class="cr-topbar">
+          <div class="cr-pill">🪙 <span id="topCoins">0</span></div>
+          <div class="cr-logo">ATLASIA</div>
+          <div class="cr-pill">🃏 <span id="topOwned">0/200</span></div>
         </div>
 
-        <div class="greet">
-          <h1>Ciao, Campione! 👟✨</h1>
-          <p id="cityGreet">Cammina e scopri le carte d'Italia! 🇮🇹</p>
+        <div class="cr-subtabs">
+          <button class="cr-subbtn active" data-sub="deck">Carte</button>
+          <button class="cr-subbtn" data-sub="partner">Partner</button>
+          <button class="cr-subbtn" data-sub="missing">Mancanti</button>
+          <button class="cr-subbtn" data-sub="dups">Doppioni</button>
         </div>
 
-        <div class="hero-row">
-          <div class="mascot-box">
-            <div class="mascot-emoji">👟</div>
-            <div class="mascot-tag" id="sensorTag">Sensore Off</div>
-          </div>
+        <div class="cr-panel">
+          <select class="cr-select" id="cityFilter"></select>
+          <div class="cr-grid" id="albumGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <!-- 3. CAMMINA / SFIDE -->
+  <section class="view" id="view-walk">
+    <div class="cr-shell">
+      <div class="cr-wrap">
+        <div class="cr-topbar">
+          <div class="cr-pill">👣 <span id="walkStepsTop">0</span></div>
+          <div class="cr-logo">SFIDE</div>
+          <div class="cr-pill">🔥 <span id="walkStampsTop">0/5</span></div>
+        </div>
+
+        <div class="walk-hero">
+          <div style="font-size:18px;font-weight:950;">Contapassi Atlasia</div>
           <div class="ring-wrap">
             <svg class="ring-svg" viewBox="0 0 140 140">
               <circle cx="70" cy="70" r="56" fill="none" stroke="#fed7aa" stroke-width="13" />
               <circle id="ringFill" cx="70" cy="70" r="56" fill="none" stroke="#ea580c" stroke-width="13" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" />
             </svg>
             <div class="ring-center">
-              <div class="ring-num" id="ringSteps">0</div>
-              <div class="ring-sub">passi oggi!</div>
+              <div style="font-size:24px;font-weight:950;color:#7c2d12;" id="ringSteps">0</div>
+              <div style="font-size:10px;font-weight:800;color:#92400e;">passi oggi</div>
             </div>
           </div>
-        </div>
-
-        <div class="quest-line" id="questLine">Mancano 10.000 passi per il traguardo del giorno!</div>
-
-        <button class="cta-pack" id="btnPack">⚡ CONVERTI PASSI IN PACCHETTI CARTE!</button>
-
-        <div class="album-panel">
-          <div class="album-head">
-            <h2>In Evidenza & Partner</h2>
-            <span id="homeCitySub">Aversa & Italia</span>
+          <button class="cr-cta" id="btnConvert">⚡ CONVERTI PASSI IN PACCHETTO</button>
+          <div class="cr-btn-row">
+            <button class="cr-btn-sec" id="btnSensor">Attiva sensore</button>
+            <button class="cr-btn-sec" id="btnSim">+1.500 passi</button>
           </div>
-          <div class="cards-3" id="homeCardsGrid"></div>
-        </div>
-
-        <div class="bottom-stats">
-          <div><span id="kmStat">0,0</span> km<small>(Verso la meta!)</small></div>
-          <div><span id="kcalStat">0</span> kcal<small>(Pizza power!)</small></div>
-          <div><span id="packsStat">0</span><small>Pacchetti aperti</small></div>
-        </div>
-
-        <div class="tools-row">
-          <button class="tool-btn" id="btnSensor">Attiva contapassi</button>
-          <button class="tool-btn" id="btnSim">+1.500 passi test</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. MAPPA -->
-  <section class="view" id="view-map">
-    <div class="map-bar">
-      <div class="map-pill" id="gpsPill">GPS in attesa…</div>
-      <div class="map-pill" id="stampsPill">🎟️ Timbri: 0/5</div>
-      <button class="map-pill test-on" id="btnTestMode" title="Attiva/disattiva controllo distanza 150m">🧪 Test: ON</button>
-    </div>
-    <div class="map-fabs">
-      <button class="map-fab" id="btnCenter" title="Centra">🎯</button>
-      <button class="map-fab" id="btnRespawn" title="Riposiziona timbri">🎲</button>
-    </div>
-    <div id="map"></div>
-  </section>
-
-  <!-- 3. ALBUM CARTE (200 ITALIA + PARTNER) -->
-  <section class="view" id="view-album">
-    <div class="home-bg">
-      <div class="home-wrap">
-        <div class="album-panel">
-          <div class="album-head"><h2>Album Italia (200)</h2><span id="albumCount">0/200</span></div>
-          <select class="city-filter" id="cityFilter"></select>
-          <div class="cards-3" id="albumGrid"></div>
-          <p style="font-size:11px;font-weight:700;color:#78350f;margin:12px 0 0;text-align:center;">
-            I doppioni mostrano il badge rosso (<b>x2</b>, <b>x3</b>) e regalano monete bonus!
-          </p>
+  <!-- 4. PASSAPORTO ITALIA -->
+  <section class="view" id="view-passport">
+    <div class="cr-shell">
+      <div class="cr-wrap">
+        <div class="cr-panel">
+          <h3 style="margin:0 0 10px;color:#fde047;">🇮🇹 Passaporto Città</h3>
+          <div id="passportList" style="display:grid;gap:8px;"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. PREMI / NEGOZIO -->
-  <section class="view" id="view-shop">
-    <div class="home-bg">
-      <div class="home-wrap">
-        <div class="album-panel">
-          <div class="album-head"><h2>Premi & Pacchetti</h2><span>Monete: <b id="shopCoins">0</b></span></div>
-          <button class="cta-pack" onclick="buyPack()">🎁 Apri Pacchetto Italia (50 monete)</button>
-          <p style="font-size:12px;font-weight:700;color:#78350f;margin:0;text-align:center;">
-            Ogni pacchetto pesca una carta random da 200 (priorità alla tua città GPS, con possibili doppioni!).
-          </p>
+  <!-- 5. NEGOZIO / SCAMBI -->
+  <section class="view" id="view-trade">
+    <div class="cr-shell">
+      <div class="cr-wrap">
+        <div class="cr-panel" style="text-align:center;">
+          <h3 style="margin:0 0 8px;color:#fde047;">🎁 Pacchetti & Scambi</h3>
+          <p style="font-size:12px;color:#cbd5e1;margin:0 0 12px;">Monete disponibili: <b id="tradeCoins">0</b></p>
+          <button class="cr-cta" onclick="buyPack()">Apri Pacchetto Italia (50 monete)</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- MODAL SBLOCCO PIN -->
-  <div class="modal-bg" id="unlockModal">
-    <div class="modal-box">
-      <div style="font-size:46px;" id="mIcon">🍕</div>
-      <h3 style="margin:6px 0 2px;color:#7c2d12;" id="mTitle">Pizzeria Da Ciro</h3>
-      <div style="font-size:12px;font-weight:700;color:#451a03;" id="mReward"></div>
-      <input class="pin-input" id="mPin" placeholder="PIN" maxlength="8" inputmode="numeric" />
-      <div style="display:flex;gap:8px;">
-        <button class="tool-btn" onclick="closeModal()">Annulla</button>
-        <button class="cta-pack" style="margin:0;padding:10px;font-size:13px;" onclick="confirmUnlock()">Sblocca</button>
+  <!-- MODAL CARTA INGRANDITA + FRASE + DISEGNO -->
+  <div class="modal-bg" id="inspectModal" onclick="if(event.target===this)closeInspect()">
+    <div class="inspect-card" id="inspectCard">
+      <div class="inspect-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:900;background:#1e3a8a;color:#fde047;padding:3px 9px;border-radius:999px;" id="insRarity">RARE</span>
+          <span style="font-size:11px;font-weight:900;color:#475569;" id="insCount">x1</span>
+        </div>
+        <div class="inspect-art" id="insArt"></div>
+        <h3 style="margin:0;font-size:20px;font-weight:950;color:#0f172a;" id="insTitle">Titolo</h3>
+        <div style="font-size:12px;font-weight:800;color:#64748b;" id="insCity">Città</div>
+        <div class="inspect-quote" id="insQuote">"Frase del soggetto"</div>
+        <div id="insPinBox" style="display:none;">
+          <input class="pin-in" id="insPin" placeholder="PIN (1234)" maxlength="8" inputmode="numeric" />
+          <button class="cr-cta" style="margin-bottom:8px;" onclick="unlockPartner()">Sblocca Carta Partner</button>
+        </div>
+        <button class="cr-btn-sec" style="width:100%;" onclick="closeInspect()">Chiudi</button>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
-  <nav class="nav">
-    <button class="nbtn active" data-tab="walk"><span>👟</span>Cammina</button>
-    <button class="nbtn" data-tab="map"><span>🗺️</span>Mappa</button>
-    <button class="nbtn" data-tab="album"><span>🃏</span>Album</button>
-    <button class="nbtn" data-tab="shop"><span>🎁</span>Premi</button>
+  <!-- BOTTOM 5-TAB DOCK -->
+  <nav class="dock">
+    <button class="d-btn" data-tab="map"><span>🗺️</span>Mappa</button>
+    <button class="d-btn active" data-tab="album"><span>🃏</span>Album</button>
+    <button class="d-btn" data-tab="walk"><span>⚔️</span>Sfide</button>
+    <button class="d-btn" data-tab="passport"><span>🛂</span>Passaporto</button>
+    <button class="d-btn" data-tab="trade"><span>🔄</span>Scambi</button>
   </nav>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -313,7 +343,6 @@
     const K_STEPS = 'atlasia_steps_' + DAY;
     const K_VAL = 'atlasia_val_' + DAY;
     const K_COINS = 'atlasia_coins_v1';
-    const K_PACKS = 'atlasia_packs_v1';
     const K_PARTNER = 'atlasia_partner_v1';
     const K_INV = 'atlasia_italy_200_inv_v1';
     const K_STAMPS = 'atlasia_daily_stamps_' + DAY;
@@ -321,162 +350,97 @@
     let steps = Number(localStorage.getItem(K_STEPS) || 0);
     let validated = Number(localStorage.getItem(K_VAL) || 0);
     let coins = Number(localStorage.getItem(K_COINS) || 0);
-    let packs = Number(localStorage.getItem(K_PACKS) || 0);
     let partnerUnlocked = JSON.parse(localStorage.getItem(K_PARTNER) || '{}');
     let cardInventory = JSON.parse(localStorage.getItem(K_INV) || '{}');
     let dailyStamps = JSON.parse(localStorage.getItem(K_STAMPS) || 'null');
-    let sensorOn = false, lastMag = 0, lastStepTs = 0, activeCardId = null;
-    let testMode = true;
-    let selectedCity = 'all';
 
-    // === CARTA PARTNER DEMO ===
+    let selectedCity = 'all';
+    let subTab = 'deck';
+    let testMode = true;
+    let sensorOn = false, lastMag = 0, lastStepTs = 0;
+
     const partnerCard = {
       id: 'pizzeria_demo',
       title: 'Pizzeria Da Ciro',
-      art: '🍕',
+      cityName: 'Aversa',
+      cityId: 'aversa',
       rarity: 'Rare',
-      perk: '10% sconto / bibita',
+      artType: 'pizza',
       pin: '1234',
       lat: 40.9745,
-      lng: 14.2075
+      lng: 14.2075,
+      quote: 'Croccante fuori, morbida dentro: un patto sacro con il forno a legna.'
     };
 
-    // === CATALOGO 200 CARTE ITALIA ===
     const ITALY_CITIES = [
-      { id: 'roma', name: 'Roma', lat: 41.9028, lng: 12.4964, emblem: '🏛️' },
-      { id: 'milano', name: 'Milano', lat: 45.4642, lng: 9.1900, emblem: '🏙️' },
-      { id: 'napoli', name: 'Napoli', lat: 40.8518, lng: 14.2681, emblem: '🍕' },
-      { id: 'aversa', name: 'Aversa', lat: 40.9731, lng: 14.2063, emblem: '🏰' },
-      { id: 'firenze', name: 'Firenze', lat: 43.7696, lng: 11.2558, emblem: '⚜️' },
-      { id: 'torino', name: 'Torino', lat: 45.0703, lng: 7.6869, emblem: '🏔️' },
-      { id: 'bologna', name: 'Bologna', lat: 44.4949, lng: 11.3426, emblem: '🍝' },
-      { id: 'venezia', name: 'Venezia', lat: 45.4408, lng: 12.3155, emblem: '🛶' },
-      { id: 'palermo', name: 'Palermo', lat: 38.1157, lng: 13.3615, emblem: '🍋' },
-      { id: 'bari', name: 'Bari', lat: 41.1171, lng: 16.8719, emblem: '⚓' },
-      { id: 'genova', name: 'Genova', lat: 44.4056, lng: 8.9463, emblem: '🧭' },
-      { id: 'verona', name: 'Verona', lat: 45.4384, lng: 10.9916, emblem: '🎭' },
-      { id: 'catania', name: 'Catania', lat: 37.5079, lng: 15.0830, emblem: '🌋' },
-      { id: 'cagliari', name: 'Cagliari', lat: 39.2238, lng: 9.1217, emblem: '☀️' }
+      { id: 'roma', name: 'Roma', lat: 41.9028, lng: 12.4964, artType: 'arch' },
+      { id: 'milano', name: 'Milano', lat: 45.4642, lng: 9.1900, artType: 'crown' },
+      { id: 'napoli', name: 'Napoli', lat: 40.8518, lng: 14.2681, artType: 'volcano' },
+      { id: 'aversa', name: 'Aversa', lat: 40.9731, lng: 14.2063, artType: 'pizza' },
+      { id: 'firenze', name: 'Firenze', lat: 43.7696, lng: 11.2558, artType: 'tower' },
+      { id: 'torino', name: 'Torino', lat: 45.0703, lng: 7.6869, artType: 'mountain' },
+      { id: 'bologna', name: 'Bologna', lat: 44.4949, lng: 11.3426, artType: 'coffee' },
+      { id: 'venezia', name: 'Venezia', lat: 45.4408, lng: 12.3155, artType: 'wave' },
+      { id: 'palermo', name: 'Palermo', lat: 38.1157, lng: 13.3615, artType: 'sun' },
+      { id: 'bari', name: 'Bari', lat: 41.1171, lng: 16.8719, artType: 'wave' },
+      { id: 'genova', name: 'Genova', lat: 44.4056, lng: 8.9463, artType: 'arch' },
+      { id: 'verona', name: 'Verona', lat: 45.4384, lng: 10.9916, artType: 'crown' },
+      { id: 'catania', name: 'Catania', lat: 37.5079, lng: 15.0830, artType: 'volcano' },
+      { id: 'cagliari', name: 'Cagliari', lat: 39.2238, lng: 9.1217, artType: 'sun' }
     ];
 
-    const CARD_THEMES = [
-      'Espresso', 'Piazza', 'Trancio', 'Passeggiata', 'Tramonto',
-      'Gelato', 'Vicolo', 'Campanile', 'Mercato', 'Murales',
-      'Lungomare', 'Osteria', 'Panoramica', 'Portico', 'Maschera'
+    const THEMES = [
+      { name: 'Espresso', art: 'coffee', q: 'Un sorso corto e basta per svegliare l’intero quartiere.' },
+      { name: 'Trancio', art: 'pizza', q: 'Si piega a libretto solo se ha l’anima vera.' },
+      { name: 'Vulcano', art: 'volcano', q: 'Sembra tranquillo, finché non decide di fare spettacolo.' },
+      { name: 'Campanile', art: 'tower', q: 'Conta le ore e guarda i tetti da trecento anni.' },
+      { name: 'Arco', art: 'arch', q: 'Sotto questo passaggio sono già passate mille storie.' },
+      { name: 'Onda', art: 'wave', q: 'Sale, schiuma e un ritmo che non si ferma mai.' },
+      { name: 'Corona', art: 'crown', q: 'Non serve un trono quando hai la carta più rara.' },
+      { name: 'Vetta', art: 'mountain', q: 'L’aria è sottile, ma la vista ripaga ogni passo.' }
     ];
 
-    function buildItaly200Deck() {
+    function buildDeck200() {
       const deck = [];
       for (let i = 1; i <= 200; i++) {
         const city = ITALY_CITIES[(i - 1) % ITALY_CITIES.length];
-        const theme = CARD_THEMES[(i * 7) % CARD_THEMES.length];
+        const th = THEMES[(i * 7) % THEMES.length];
         const roll = (i * 13) % 100;
         const rarity = roll < 5 ? 'Legendary' : roll < 20 ? 'Epic' : roll < 50 ? 'Rare' : 'Common';
-        const code = `IT-${String(i).padStart(3, '0')}`;
         deck.push({
-          id: code,
-          code,
+          id: `IT-${String(i).padStart(3, '0')}`,
+          code: `IT-${String(i).padStart(3, '0')}`,
           cityId: city.id,
           cityName: city.name,
-          art: city.emblem,
           rarity,
-          title: `${theme} di ${city.name}`,
-          perk: rarity === 'Legendary' ? 'Jolly città' : rarity === 'Epic' ? 'Rara urbana' : 'Collezione Italia'
+          artType: i % 3 === 0 ? city.artType : th.art,
+          title: `${th.name} di ${city.name}`,
+          quote: `${th.q} (${city.name})`
         });
       }
       return deck;
     }
+    const DECK_200 = buildDeck200();
 
-    const ITALY_DECK_200 = buildItaly200Deck();
-
-    function getNearestCity(pos) {
-      if (!pos) return ITALY_CITIES[3]; // Aversa default
-      let best = ITALY_CITIES[0], bestDist = Infinity;
-      for (const c of ITALY_CITIES) {
-        const d = Math.hypot(pos[0] - c.lat, pos[1] - c.lng);
-        if (d < bestDist) { bestDist = d; best = c; }
-      }
-      return best;
-    }
-
-    function pickRarity() {
-      const r = Math.random() * 100;
-      if (r < 4) return 'Legendary';
-      if (r < 18) return 'Epic';
-      if (r < 48) return 'Rare';
-      return 'Common';
-    }
-
-    function drawRandomItalyCard(pos, cityBias = 0.72) {
-      const city = getNearestCity(pos);
-      const targetRarity = pickRarity();
-      let pool = ITALY_DECK_200.filter(c =>
-        (Math.random() < cityBias ? c.cityId === city.id : true) && c.rarity === targetRarity
-      );
-      if (!pool.length) pool = ITALY_DECK_200.filter(c => c.cityId === city.id);
-      const card = pool[Math.floor(Math.random() * pool.length)];
-
-      const prevCount = cardInventory[card.id] || 0;
-      const isDuplicate = prevCount > 0;
-      cardInventory[card.id] = prevCount + 1;
-      localStorage.setItem(K_INV, JSON.stringify(cardInventory));
-
-      let dupBonus = 0;
-      if (isDuplicate) {
-        dupBonus = card.rarity === 'Legendary' ? 25 : card.rarity === 'Epic' ? 15 : 8;
-        coins += dupBonus;
-        localStorage.setItem(K_COINS, String(coins));
-      }
-      return { card, isDuplicate, count: cardInventory[card.id], dupBonus, city };
-    }
-
-    function distanceMeters(a, b) {
-      const R = 6371000, toRad = d => d * Math.PI / 180;
-      const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
-      const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(h));
-    }
-
-    function buildDailyStamps(centerLat, centerLng) {
-      const colors = ['#f97316', '#0ea5e9', '#ef4444', '#eab308', '#8b5cf6'];
-      const glyphs = ['🎟️', '⭐', '👑', '🎁', '🧭'];
-      const items = [];
-      for (let i = 0; i < DAILY_STAMPS_LIMIT; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const distDeg = 0.002 + Math.random() * 0.008;
-        items.push({
-          id: `stamp_${DAY}_${i}`,
-          color: colors[i % colors.length],
-          art: glyphs[i % glyphs.length],
-          lat: centerLat + Math.sin(angle) * distDeg,
-          lng: centerLng + Math.cos(angle) * distDeg,
-          claimed: false
-        });
-      }
-      dailyStamps = items;
-      localStorage.setItem(K_STAMPS, JSON.stringify(dailyStamps));
-      renderStampMarkers();
-      renderAll();
-    }
-
-    function stampSvgIcon(stamp) {
-      const html = `
-        <div class="stamp-marker ${stamp.claimed ? 'claimed' : ''}">
-          <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
-            <path d="M12 6 H20 L23 11 L26 6 H38 L41 11 L44 6 H52 L55 11 L60 14 V22 L55 25 L60 28 V40 L55 43 L60 46 V54 L55 57 L52 62 H44 L41 57 L38 62 H26 L23 57 L20 62 H12 L9 57 L4 54 V46 L9 43 L4 40 V28 L9 25 L4 22 V14 L9 11 Z"
-                  fill="${stamp.color}" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/>
-            <circle cx="32" cy="34" r="16" fill="#fffbeb" stroke="#451a03" stroke-width="2.5" stroke-dasharray="3 2"/>
-          </svg>
-          <span class="stamp-glyph">${stamp.claimed ? '✓' : stamp.art}</span>
-          <span class="stamp-badge">${stamp.claimed ? 'OK' : 'FREE'}</span>
-        </div>
-      `;
-      return L.divIcon({ className: '', html, iconSize: [54, 54], iconAnchor: [27, 27] });
+    // Disegni SVG cartoon dedicati (niente emoji piatte)
+    function cardSvg(artType, size = 84) {
+      const mapSvg = {
+        pizza: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#f59e0b" stroke="#451a03" stroke-width="4"/><path d="M40 12 L68 62 Q40 72 12 62 Z" fill="#fde047" stroke="#7c2d12" stroke-width="3.5"/><circle cx="38" cy="42" r="6" fill="#dc2626"/><circle cx="50" cy="53" r="5" fill="#dc2626"/><circle cx="29" cy="54" r="5" fill="#16a34a"/><circle cx="35" cy="27" r="3" fill="#451a03"/><circle cx="47" cy="27" r="3" fill="#451a03"/><path d="M35 35 Q41 40 47 35" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/></svg>`,
+        volcano: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><path d="M10 68 L30 26 L50 26 L70 68 Z" fill="#7c2d12" stroke="#27150a" stroke-width="4"/><path d="M30 26 L40 44 L50 26 L44 12 L34 15 Z" fill="#f97316" stroke="#fde047" stroke-width="2.5"/><circle cx="34" cy="46" r="3" fill="#fff"/><circle cx="46" cy="46" r="3" fill="#fff"/><path d="M35 55 Q40 60 45 55" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+        coffee: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><path d="M18 32 H56 V52 A16 16 0 0 1 24 52 Z" fill="#fff" stroke="#451a03" stroke-width="4"/><path d="M56 36 H65 A8 8 0 0 1 65 52 H56" fill="none" stroke="#451a03" stroke-width="4"/><path d="M30 22 Q26 15 32 10 M44 22 Q40 15 46 10" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/></svg>`,
+        tower: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><rect x="27" y="22" width="26" height="46" rx="4" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/><path d="M22 22 L40 8 L58 22 Z" fill="#ef4444" stroke="#1e293b" stroke-width="3.5"/><rect x="35" y="46" width="10" height="22" rx="4" fill="#475569"/></svg>`,
+        arch: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><rect x="12" y="24" width="56" height="44" rx="6" fill="#fcd34d" stroke="#78350f" stroke-width="4"/><path d="M26 68 V44 A14 14 0 0 1 54 44 V68 Z" fill="#1e3a8a" stroke="#78350f" stroke-width="3.5"/></svg>`,
+        wave: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="4"/><path d="M12 46 Q24 32 36 46 T60 46 T72 40" fill="none" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/></svg>`,
+        crown: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><path d="M12 58 L18 24 L33 40 L40 18 L47 40 L62 24 L68 58 Z" fill="#facc15" stroke="#78350f" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="50" r="4" fill="#dc2626"/></svg>`,
+        mountain: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><path d="M8 66 L34 20 L48 42 L58 28 L72 66 Z" fill="#64748b" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><path d="M28 31 L34 20 L41 32 Z" fill="#f8fafc"/></svg>`,
+        sun: `<svg width="${size}" height="${size}" viewBox="0 0 80 80"><circle cx="40" cy="40" r="18" fill="#fbbf24" stroke="#92400e" stroke-width="4"/><path d="M40 6 V16 M40 64 V74 M6 40 H16 M64 40 H74 M16 16 L23 23 M57 57 L64 64 M64 16 L57 23 M23 57 L16 64" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></svg>`
+      };
+      return mapSvg[artType] || mapSvg.arch;
     }
 
     function switchTab(tab) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.d-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('view-' + tab).classList.add('active');
       if (tab === 'map') {
         setTimeout(() => {
@@ -487,218 +451,243 @@
       }
       renderAll();
     }
-    document.querySelectorAll('.nbtn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll('.d-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll('.cr-subbtn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.cr-subbtn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      subTab = b.dataset.sub;
+      renderAll();
+    });
 
-    function populateCityFilter() {
+    function populateCities() {
       const sel = document.getElementById('cityFilter');
       sel.innerHTML = `<option value="all">🇮🇹 Tutte le città (200 carte)</option>` +
-        ITALY_CITIES.map(c => `<option value="${c.id}">${c.emblem} ${c.name}</option>`).join('');
+        ITALY_CITIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       sel.onchange = () => { selectedCity = sel.value; renderAll(); };
     }
 
-    function cardMarkup(c, count, isPartner = false) {
-      const isUnl = isPartner ? Boolean(partnerUnlocked[c.id]) : count > 0;
-      const rarClass = c.rarity === 'Legendary' ? 'legendary' : c.rarity === 'Epic' ? 'epic' : '';
+    function getNearestCity(pos) {
+      if (!pos) return ITALY_CITIES[3];
+      let best = ITALY_CITIES[0], minD = Infinity;
+      for (const c of ITALY_CITIES) {
+        const d = Math.hypot(pos[0] - c.lat, pos[1] - c.lng);
+        if (d < minD) { minD = d; best = c; }
+      }
+      return best;
+    }
+
+    function drawRandomItalyCard(pos, cityBias = 0.7) {
+      const city = getNearestCity(pos);
+      const r = Math.random() * 100;
+      const rarity = r < 4 ? 'Legendary' : r < 18 ? 'Epic' : r < 48 ? 'Rare' : 'Common';
+      let pool = DECK_200.filter(c => (Math.random() < cityBias ? c.cityId === city.id : true) && c.rarity === rarity);
+      if (!pool.length) pool = DECK_200.filter(c => c.cityId === city.id);
+      const card = pool[Math.floor(Math.random() * pool.length)];
+
+      const prev = cardInventory[card.id] || 0;
+      const isDup = prev > 0;
+      cardInventory[card.id] = prev + 1;
+      localStorage.setItem(K_INV, JSON.stringify(cardInventory));
+
+      let bonus = 0;
+      if (isDup) {
+        bonus = rarity === 'Legendary' ? 25 : rarity === 'Epic' ? 15 : 8;
+        coins += bonus;
+        localStorage.setItem(K_COINS, String(coins));
+      }
+      return { card, isDup, count: cardInventory[card.id], bonus };
+    }
+
+    function renderCardHtml(c, isPartner = false) {
+      const count = isPartner ? (partnerUnlocked[c.id] ? 1 : 0) : (cardInventory[c.id] || 0);
+      const unlocked = count > 0;
+      const rarClass = c.rarity.toLowerCase();
+      const target = c.rarity === 'Legendary' ? 20 : c.rarity === 'Epic' ? 40 : 60;
+      const pct = Math.min(100, Math.round((count / target) * 100));
+
       return `
-        <div class="mini-card ${rarClass} ${isUnl ? 'unlocked' : ''}" onclick="${isPartner ? `openPartner('${c.id}')` : `alertCard('${c.id}')`}">
-          ${!isPartner && count > 1 ? `<span class="dup-badge">x${count}</span>` : ''}
-          <div class="mini-title">${c.title}</div>
-          <div class="mini-art">${isUnl ? c.art : '🔒'}</div>
-          <span class="mini-rar">${isUnl ? c.rarity : (isPartner ? 'PIN' : c.code)}</span>
-          <div class="mini-perk">${isPartner ? c.perk : (isUnl ? c.cityName : c.cityName)}</div>
+        <div class="cr-card ${rarClass} ${unlocked ? '' : 'locked'}" onclick="inspectCard('${c.id}', ${isPartner})">
+          <div class="cr-card-inner">
+            <div class="cr-art-box">
+              ${count > 1 ? `<span class="cr-dup">x${count}</span>` : ''}
+              <span class="cr-rar-tag">${c.rarity}</span>
+              ${unlocked ? cardSvg(c.artType, 78) : `<div style="font-size:38px;">🔒</div>`}
+            </div>
+            <div class="cr-meta">
+              <div class="cr-title">${c.title}</div>
+              <div class="cr-city">${c.cityName}</div>
+            </div>
+            <div class="cr-prog-wrap">
+              <div class="cr-prog-bar"><div class="cr-prog-fill" style="width:${pct}%"></div></div>
+              <div class="cr-prog-txt">${isPartner ? (unlocked ? 'SBLOCCATA' : 'PIN 1234') : `${count}/${target}`}</div>
+            </div>
+          </div>
         </div>
       `;
     }
 
-    window.alertCard = function(id) {
-      const c = ITALY_DECK_200.find(x => x.id === id);
-      if (!c) return;
-      const cnt = cardInventory[id] || 0;
-      alert(cnt > 0
-        ? `${c.title} (${c.code})\nRarità: ${c.rarity}\nCittà: ${c.cityName}\nPossedute: ${cnt}`
-        : `${c.title} (${c.code}) non ancora trovata.\nRaccogli i timbri sulla mappa o apri pacchetti!`
-      );
+    let currentInspect = null;
+    window.inspectCard = function(id, isPartner) {
+      const card = isPartner ? partnerCard : DECK_200.find(x => x.id === id);
+      if (!card) return;
+      const count = isPartner ? (partnerUnlocked[card.id] ? 1 : 0) : (cardInventory[card.id] || 0);
+      currentInspect = { card, isPartner };
+
+      document.getElementById('insRarity').textContent = card.rarity.toUpperCase();
+      document.getElementById('insCount').textContent = count > 0 ? `x${count}` : 'BLOCCATA';
+      document.getElementById('insArt').innerHTML = count > 0 || isPartner ? cardSvg(card.artType, 138) : `<div style="font-size:64px;">🔒</div>`;
+      document.getElementById('insTitle').textContent = card.title;
+      document.getElementById('insCity').textContent = `${card.cityName} • ${card.code || 'PARTNER'}`;
+      document.getElementById('insQuote').textContent = `“${card.quote}”`;
+
+      const pinBox = document.getElementById('insPinBox');
+      pinBox.style.display = (isPartner && !partnerUnlocked[card.id]) ? 'block' : 'none';
+      document.getElementById('insPin').value = '';
+      document.getElementById('inspectModal').classList.add('open');
     };
-
-    function renderAll() {
-      const uniqueOwned = Object.keys(cardInventory).filter(k => cardInventory[k] > 0).length;
-      const claimedStamps = (dailyStamps || []).filter(s => s.claimed).length;
-      const nearCity = getNearestCity(lastPos);
-
-      document.getElementById('hudSteps').textContent = steps.toLocaleString('it-IT');
-      document.getElementById('hudCoins').textContent = coins.toLocaleString('it-IT');
-      document.getElementById('hudCards').textContent = `${uniqueOwned}/200`;
-      document.getElementById('hudStamps').textContent = `${claimedStamps}/${DAILY_STAMPS_LIMIT}`;
-      document.getElementById('stampsPill').textContent = `🎟️ Timbri: ${claimedStamps}/${DAILY_STAMPS_LIMIT}`;
-      document.getElementById('ringSteps').textContent = steps.toLocaleString('it-IT');
-      document.getElementById('shopCoins').textContent = coins.toLocaleString('it-IT');
-      document.getElementById('albumCount').textContent = `${uniqueOwned}/200`;
-      document.getElementById('homeCitySub').textContent = `${nearCity.name} & Italia`;
-
-      const pct = Math.min(1, steps / GOAL);
-      document.getElementById('ringFill').style.strokeDashoffset = 352 * (1 - pct);
-
-      const left = Math.max(0, GOAL - steps);
-      document.getElementById('questLine').textContent = left > 0
-        ? `Mancano ${left.toLocaleString('it-IT')} passi per il traguardo del giorno!`
-        : 'Obiettivo giornaliero completato! 🎉';
-
-      const pending = Math.max(0, steps - validated);
-      document.getElementById('btnPack').textContent = pending > 0
-        ? `⚡ CONVERTI ${pending.toLocaleString('it-IT')} PASSI IN PACCHETTI!`
-        : '⚡ CONVERTI PASSI IN PACCHETTI CARTE!';
-
-      document.getElementById('kmStat').textContent = ((steps * 0.75) / 1000).toFixed(1).replace('.', ',');
-      document.getElementById('kcalStat').textContent = Math.round(steps * 0.04);
-      document.getElementById('packsStat').textContent = packs;
-      document.getElementById('sensorTag').textContent = sensorOn ? 'Sensore ON' : 'Sensore Off';
-      document.getElementById('btnSensor').textContent = sensorOn ? 'Ferma contapassi' : 'Attiva contapassi';
-
-      const testBtn = document.getElementById('btnTestMode');
-      testBtn.textContent = testMode ? '🧪 Test: ON' : '📍 GPS: 150m';
-      testBtn.classList.toggle('test-on', testMode);
-
-      // Home: Partner + prime 2 carte della città vicina
-      const localCards = ITALY_DECK_200.filter(c => c.cityId === nearCity.id).slice(0, 2);
-      document.getElementById('homeCardsGrid').innerHTML =
-        cardMarkup(partnerCard, partnerUnlocked[partnerCard.id] ? 1 : 0, true) +
-        localCards.map(c => cardMarkup(c, cardInventory[c.id] || 0, false)).join('');
-
-      // Album: Partner + filtro città (200 carte)
-      const filtered = selectedCity === 'all'
-        ? ITALY_DECK_200
-        : ITALY_DECK_200.filter(c => c.cityId === selectedCity);
-      const showPartner = selectedCity === 'all' || selectedCity === 'aversa';
-      document.getElementById('albumGrid').innerHTML =
-        (showPartner ? cardMarkup(partnerCard, partnerUnlocked[partnerCard.id] ? 1 : 0, true) : '') +
-        filtered.map(c => cardMarkup(c, cardInventory[c.id] || 0, false)).join('');
-    }
-
-    function addSteps(n) {
-      steps += n;
-      localStorage.setItem(K_STEPS, String(steps));
-      renderAll();
-    }
-
-    document.getElementById('btnPack').onclick = () => {
-      const pending = Math.max(0, steps - validated);
-      if (pending < 500) return alert('Fai almeno 500 passi nuovi (o usa "+1.500 passi test") per convertire.');
-      const gainedCoins = Math.floor(pending / 500) * 10;
-      validated = steps;
-      coins += gainedCoins;
-      packs += 1;
-      localStorage.setItem(K_VAL, String(validated));
-      localStorage.setItem(K_COINS, String(coins));
-      localStorage.setItem(K_PACKS, String(packs));
-      const res = drawRandomItalyCard(lastPos, 0.65);
-      renderAll();
-      alert(
-        `⚡ +${gainedCoins} monete!\n` +
-        `Trovata: ${res.card.title} (${res.card.rarity})` +
-        (res.isDuplicate ? `\nDoppione x${res.count} (+${res.dupBonus} monete bonus!)` : '\nNUOVA CARTA!')
-      );
+    window.closeInspect = () => {
+      document.getElementById('inspectModal').classList.remove('open');
+      document.getElementById('inspectCard').style.transform = '';
     };
-
-    window.buyPack = function() {
-      if (coins < 50) return alert('Servono 50 monete per un pacchetto.');
-      coins -= 50;
-      packs += 1;
-      localStorage.setItem(K_COINS, String(coins));
-      localStorage.setItem(K_PACKS, String(packs));
-      const res = drawRandomItalyCard(lastPos, 0.55);
-      renderAll();
-      alert(
-        `🎁 Hai trovato: ${res.card.title} (${res.card.rarity})` +
-        (res.isDuplicate ? `\nDoppione x${res.count} (+${res.dupBonus} monete bonus!)` : '\nNUOVA CARTA!')
-      );
-    };
-
-    function claimStampById(stampId) {
-      if (!dailyStamps) return;
-      const s = dailyStamps.find(x => x.id === stampId);
-      if (!s) return;
-      if (s.claimed) return alert('Hai già raccolto questo timbro oggi!');
-      if (!testMode) {
-        if (!lastPos) return alert('Attiva o attendi il GPS per verificare la distanza.');
-        const dist = Math.round(distanceMeters(lastPos, [s.lat, s.lng]));
-        if (dist > STAMP_RADIUS_METERS) {
-          return alert(`Sei a ${dist} m dal timbro. Avvicinati entro ${STAMP_RADIUS_METERS} m (oppure attiva Test: ON).`);
-        }
-      }
-      s.claimed = true;
-      localStorage.setItem(K_STAMPS, JSON.stringify(dailyStamps));
-      const res = drawRandomItalyCard(lastPos, 0.8);
-      renderStampMarkers();
-      renderAll();
-      alert(
-        `🎟️ Timbro raccolto!\n` +
-        `Carta: ${res.card.title} (${res.card.rarity})` +
-        (res.isDuplicate ? `\nDoppione x${res.count} (+${res.dupBonus} monete bonus!)` : '\nNUOVA CARTA!')
-      );
-    }
-
-    window.openPartner = function() {
-      if (partnerUnlocked[partnerCard.id]) {
-        return alert(`${partnerCard.title} (${partnerCard.rarity}) — ${partnerCard.perk}`);
-      }
-      activeCardId = partnerCard.id;
-      document.getElementById('mIcon').textContent = partnerCard.art;
-      document.getElementById('mTitle').textContent = partnerCard.title;
-      document.getElementById('mReward').textContent = `Premio: ${partnerCard.perk} (PIN demo: ${partnerCard.pin})`;
-      document.getElementById('mPin').value = '';
-      document.getElementById('unlockModal').classList.add('open');
-    };
-    window.closeModal = () => document.getElementById('unlockModal').classList.remove('open');
-    window.confirmUnlock = function() {
-      if ((document.getElementById('mPin').value || '').trim() !== partnerCard.pin) {
-        return alert('PIN errato (demo: 1234).');
-      }
+    window.unlockPartner = function() {
+      const val = (document.getElementById('insPin').value || '').trim();
+      if (val !== partnerCard.pin) return alert('PIN errato (demo: 1234).');
       partnerUnlocked[partnerCard.id] = true;
       localStorage.setItem(K_PARTNER, JSON.stringify(partnerUnlocked));
-      closeModal();
+      closeInspect();
       renderAll();
-      alert(`🎉 Carta partner "${partnerCard.title}" sbloccata!`);
+      alert('🎉 Pizzeria Da Ciro sbloccata!');
+    };
+
+    // Effetto tilt 3D sulla carta aperta
+    window.addEventListener('deviceorientation', e => {
+      const modal = document.getElementById('inspectModal');
+      if (!modal.classList.contains('open') || e.gamma == null) return;
+      const rx = Math.max(-10, Math.min(10, (e.beta - 45) * 0.2));
+      const ry = Math.max(-10, Math.min(10, e.gamma * 0.3));
+      document.getElementById('inspectCard').style.transform = `rotateX(${-rx}deg) rotateY(${ry}deg)`;
+    });
+
+    function renderAll() {
+      const ownedUnique = Object.keys(cardInventory).filter(k => cardInventory[k] > 0).length;
+      const claimedStamps = (dailyStamps || []).filter(s => s.claimed).length;
+
+      document.getElementById('topCoins').textContent = coins.toLocaleString('it-IT');
+      document.getElementById('tradeCoins').textContent = coins.toLocaleString('it-IT');
+      document.getElementById('topOwned').textContent = `${ownedUnique}/200`;
+      document.getElementById('walkStepsTop').textContent = steps.toLocaleString('it-IT');
+      document.getElementById('walkStampsTop').textContent = `${claimedStamps}/${DAILY_STAMPS_LIMIT}`;
+      document.getElementById('stampsPill').textContent = `🎟️ Timbri: ${claimedStamps}/${DAILY_STAMPS_LIMIT}`;
+      document.getElementById('ringSteps').textContent = steps.toLocaleString('it-IT');
+      document.getElementById('ringFill').style.strokeDashoffset = 352 * (1 - Math.min(1, steps / GOAL));
+      document.getElementById('btnTestMode').textContent = testMode ? '🧪 Test: ON' : '📍 GPS: 150m';
+      document.getElementById('btnSensor').textContent = sensorOn ? 'Ferma sensore' : 'Attiva sensore';
+
+      let list = DECK_200.filter(c => selectedCity === 'all' || c.cityId === selectedCity);
+      if (subTab === 'missing') list = list.filter(c => !(cardInventory[c.id] > 0));
+      if (subTab === 'dups') list = list.filter(c => (cardInventory[c.id] || 0) > 1);
+
+      let html = '';
+      if (subTab === 'partner' || (subTab === 'deck' && (selectedCity === 'all' || selectedCity === 'aversa'))) {
+        html += renderCardHtml(partnerCard, true);
+      }
+      if (subTab !== 'partner') {
+        html += list.slice(0, 60).map(c => renderCardHtml(c, false)).join('');
+      }
+      document.getElementById('albumGrid').innerHTML = html || '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px;">Nessuna carta in questo filtro.</div>';
+
+      // Passaporto città
+      document.getElementById('passportList').innerHTML = ITALY_CITIES.map(city => {
+        const cityCards = DECK_200.filter(c => c.cityId === city.id);
+        const got = cityCards.filter(c => (cardInventory[c.id] || 0) > 0).length;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1.5px solid #334155;border-radius:12px;padding:9px 12px;">
+          <div style="display:flex;align-items:center;gap:8px;">${cardSvg(city.artType, 32)}<b>${city.name}</b></div>
+          <span style="color:#fde047;font-weight:900;">${got}/${cityCards.length}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // Passi & pacchetti
+    function addSteps(n) { steps += n; localStorage.setItem(K_STEPS, String(steps)); renderAll(); }
+    document.getElementById('btnConvert').onclick = () => {
+      const pending = Math.max(0, steps - validated);
+      if (pending < 500) return alert('Fai almeno 500 passi nuovi (o usa "+1.500 passi").');
+      const gained = Math.floor(pending / 500) * 10;
+      validated = steps; coins += gained;
+      localStorage.setItem(K_VAL, String(validated)); localStorage.setItem(K_COINS, String(coins));
+      const res = drawRandomItalyCard(lastPos, 0.65);
+      renderAll();
+      alert(`⚡ +${gained} monete!\nCarta: ${res.card.title} (${res.card.rarity})` + (res.isDup ? `\nDoppione x${res.count} (+${res.bonus} monete)` : '\nNUOVA!'));
+    };
+    window.buyPack = function() {
+      if (coins < 50) return alert('Servono 50 monete.');
+      coins -= 50; localStorage.setItem(K_COINS, String(coins));
+      const res = drawRandomItalyCard(lastPos, 0.55);
+      renderAll();
+      alert(`🎁 ${res.card.title} (${res.card.rarity})` + (res.isDup ? `\nDoppione x${res.count} (+${res.bonus} monete)` : '\nNUOVA!'));
     };
 
     function onMotion(e) {
       const a = e.accelerationIncludingGravity;
       if (!a || a.x == null) return;
-      const mag = Math.hypot(a.x, a.y, a.z);
-      const now = Date.now();
-      if (Math.abs(mag - lastMag) > 3.2 && now - lastStepTs > 360) {
-        lastStepTs = now;
-        addSteps(1);
-      }
+      const mag = Math.hypot(a.x, a.y, a.z), now = Date.now();
+      if (Math.abs(mag - lastMag) > 3.2 && now - lastStepTs > 360) { lastStepTs = now; addSteps(1); }
       lastMag = mag;
     }
-
     document.getElementById('btnSensor').onclick = async () => {
       if (sensorOn) { window.removeEventListener('devicemotion', onMotion); sensorOn = false; renderAll(); return; }
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        if (await DeviceMotionEvent.requestPermission() !== 'granted') return alert('Permesso sensore negato.');
+        if (await DeviceMotionEvent.requestPermission() !== 'granted') return alert('Permesso negato.');
       }
-      window.addEventListener('devicemotion', onMotion);
-      sensorOn = true;
-      renderAll();
+      window.addEventListener('devicemotion', onMotion); sensorOn = true; renderAll();
     };
     document.getElementById('btnSim').onclick = () => addSteps(1500);
 
-    // MAPPA
+    // Mappa + 5 timbri gratis al giorno
     const map = L.map('map', { zoomControl: false }).setView([40.9731, 14.2063], 14);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
     let userMarker = null, lastPos = null, centered = false, stampMarkers = [];
 
-    const pIcon = L.divIcon({ className: '', html: '<div class="pizza-pin">🍕</div>', iconSize: [32,32], iconAnchor: [16,16] });
-    L.marker([partnerCard.lat, partnerCard.lng], { icon: pIcon }).addTo(map)
-      .bindPopup(`<b>${partnerCard.title}</b><br>${partnerCard.perk}`);
+    function distMeters(a, b) {
+      const R = 6371000, r = d => d * Math.PI / 180;
+      const h = Math.sin(r(b[0]-a[0])/2)**2 + Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function buildDailyStamps(lat, lng) {
+      const colors = ['#f97316', '#0ea5e9', '#ef4444', '#eab308', '#8b5cf6'];
+      const glyphs = ['🎟️', '⭐', '👑', '🎁', '🧭'];
+      dailyStamps = Array.from({ length: DAILY_STAMPS_LIMIT }, (_, i) => {
+        const ang = Math.random() * Math.PI * 2, d = 0.002 + Math.random() * 0.008;
+        return { id: `st_${DAY}_${i}`, color: colors[i], art: glyphs[i], lat: lat + Math.sin(ang)*d, lng: lng + Math.cos(ang)*d, claimed: false };
+      });
+      localStorage.setItem(K_STAMPS, JSON.stringify(dailyStamps));
+      renderStampMarkers(); renderAll();
+    }
 
     function renderStampMarkers() {
       stampMarkers.forEach(m => map.removeLayer(m));
-      stampMarkers = [];
-      (dailyStamps || []).forEach(s => {
-        const marker = L.marker([s.lat, s.lng], { icon: stampSvgIcon(s) }).addTo(map);
-        marker.on('click', () => claimStampById(s.id));
-        stampMarkers.push(marker);
+      stampMarkers = (dailyStamps || []).map(s => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="stamp-marker ${s.claimed ? 'claimed' : ''}"><svg viewBox="0 0 64 64" width="54" height="54"><path d="M12 6 H20 L23 11 L26 6 H38 L41 11 L44 6 H52 L55 11 L60 14 V22 L55 25 L60 28 V40 L55 43 L60 46 V54 L55 57 L52 62 H44 L41 57 L38 62 H26 L23 57 L20 62 H12 L9 57 L4 54 V46 L9 43 L4 40 V28 L9 25 L4 22 V14 L9 11 Z" fill="${s.color}" stroke="#451a03" stroke-width="3"/><circle cx="32" cy="34" r="16" fill="#fffbeb" stroke="#451a03" stroke-width="2.5" stroke-dasharray="3 2"/></svg><span class="stamp-glyph">${s.claimed ? '✓' : s.art}</span><span class="stamp-badge">${s.claimed ? 'OK' : 'FREE'}</span></div>`,
+          iconSize: [54, 54], iconAnchor: [27, 27]
+        });
+        const m = L.marker([s.lat, s.lng], { icon }).addTo(map);
+        m.on('click', () => {
+          if (s.claimed) return alert('Timbro già raccolto oggi.');
+          if (!testMode) {
+            if (!lastPos) return alert('Attendi il GPS.');
+            const d = Math.round(distMeters(lastPos, [s.lat, s.lng]));
+            if (d > STAMP_RADIUS_METERS) return alert(`Sei a ${d} m (limite ${STAMP_RADIUS_METERS} m).`);
+          }
+          s.claimed = true;
+          localStorage.setItem(K_STAMPS, JSON.stringify(dailyStamps));
+          const res = drawRandomItalyCard(lastPos, 0.8);
+          renderStampMarkers(); renderAll();
+          alert(`🎟️ ${res.card.title} (${res.card.rarity})` + (res.isDup ? `\nDoppione x${res.count} (+${res.bonus} monete)` : '\nNUOVA!'));
+        });
+        return m;
       });
     }
 
@@ -706,18 +695,10 @@
       navigator.geolocation.watchPosition(pos => {
         lastPos = [pos.coords.latitude, pos.coords.longitude];
         document.getElementById('gpsPill').textContent = `GPS ±${Math.round(pos.coords.accuracy)} m`;
-        if (!userMarker) userMarker = L.circleMarker(lastPos, { radius: 9, color: '#fff', weight: 3, fillColor: '#ea580c', fillOpacity: 1 }).addTo(map);
+        if (!userMarker) userMarker = L.circleMarker(lastPos, { radius: 9, color: '#fff', weight: 3, fillColor: '#f59e0b', fillOpacity: 1 }).addTo(map);
         else userMarker.setLatLng(lastPos);
-        if (!centered) {
-          map.setView(lastPos, 15);
-          centered = true;
-          if (!dailyStamps) buildDailyStamps(lastPos[0], lastPos[1]);
-        }
-        renderAll();
-      }, () => {
-        document.getElementById('gpsPill').textContent = 'GPS non disponibile';
-        if (!dailyStamps) buildDailyStamps(40.9731, 14.2063);
-      }, { enableHighAccuracy: true, maximumAge: 3000 });
+        if (!centered) { map.setView(lastPos, 15); centered = true; if (!dailyStamps) buildDailyStamps(lastPos[0], lastPos[1]); }
+      }, () => { if (!dailyStamps) buildDailyStamps(40.9731, 14.2063); }, { enableHighAccuracy: true, maximumAge: 3000 });
     } else if (!dailyStamps) {
       buildDailyStamps(40.9731, 14.2063);
     }
@@ -725,12 +706,11 @@
     document.getElementById('btnTestMode').onclick = () => { testMode = !testMode; renderAll(); };
     document.getElementById('btnCenter').onclick = () => lastPos && map.setView(lastPos, 17);
     document.getElementById('btnRespawn').onclick = () => {
-      if (!confirm('Rigenerare i 5 timbri casuali di oggi intorno alla mappa?')) return;
       const c = lastPos || [map.getCenter().lat, map.getCenter().lng];
       buildDailyStamps(c[0], c[1]);
     };
 
-    populateCityFilter();
+    populateCities();
     renderAll();
   </script>
 </body>
